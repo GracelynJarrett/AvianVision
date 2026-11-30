@@ -27,6 +27,7 @@ from src.mongodb_client import (
     get_predictions_collection,
     get_species_info_collection,
     get_species_observations_collection,
+    create_user_indexes
 )
 from src.preprocessing import build_label_remap
 from src.species_classifier.test_predict import(
@@ -35,6 +36,9 @@ from src.species_classifier.test_predict import(
 
 )
 
+# Set up the unique username/email rules and sign-in expiry in MongoDB.
+# Runs once when the API starts.
+create_user_indexes()
 
 common_name = "BirdName"
 

@@ -4,12 +4,16 @@
 # in the project's .env file. Other scripts import the collection getter functions
 # from this file whenever they need to read from or write to MongoDB.
 #
-# Two collections are used:
+# Five collections are used:
 #   species_info         — one document per species (taxonomy, conservation, diet, etc.)
 #   species_observations — one document per individual GBIF sighting record
+#   predictions          — one document per photo the model has classified
+#   users                — one document per account (hashed password, never the real one)
+#   sessions             — one document per sign-in (login token and the user it belongs to)
 #
-# Usage: Import get_species_info_collection() or get_species_observations_collection()
-# in any script that needs to interact with MongoDB.
+# Usage: Import the getter for the collection you need (for example
+# get_predictions_collection() or get_users_collection()) in any script
+# that needs to interact with MongoDB.
 
 import os
 
@@ -62,12 +66,87 @@ def get_species_observations_collection():
 
 
 def get_predictions_collection():
+    """Connects to MongoDB Atlas and returns the predictions collection.
+    This collection holds one document per photo the model has classified:
+    the predicted species, its confidence, the top 5 guesses, and when it was made."""
+
+    # Load the .env file so the MongoDB connection string is available.
     load_dotenv()
 
+    # Read the connection string from the environment.
     uri = os.getenv("MONGODB_URI")
 
+    # Connect to MongoDB Atlas using the connection string.
     client = MongoClient(uri)
 
+    # Navigate to the avianvision database, then to the predictions collection.
     collection = client["avianvision"]["predictions"]
 
     return collection
+
+def get_users_collection():
+    """Connects to MongoDB Atlas and returns the users collection.
+    This collection holds one document per account: username, email,
+    first and last name, optional birthday (month and day only),
+    the hashed password and its salt, and when the account was made.
+    The real password is never saved here."""
+
+    # Load the .env file so the MongoDB connection string is available.
+    load_dotenv()
+
+    # Read the connection string from the environment.
+    uri = os.getenv("MONGODB_URI")
+
+    # Connect to MongoDB Atlas using the connection string.
+    client = MongoClient(uri)
+
+    # Navigate to the avianvision database, then to the users collection.
+    # MongoDB creates this collection on its own the first time a user is saved.
+    collection = client["avianvision"]["users"]
+
+    return collection
+
+def get_sessions_collection():
+    """Connects to MongoDB Atlas and returns the sessions collection.
+    This collection holds one document per sign-in: the login token the
+    browser sends back with each request, the id of the user it belongs to,
+    and when it was made (so old sign-ins can expire).
+    Signing out deletes that one document; the user's account is not touched."""
+
+    # Load the .env file so the MongoDB connection string is available.
+    load_dotenv()
+
+    # Read the connection string from the environment.
+    uri = os.getenv("MONGODB_URI")
+
+    # Connect to MongoDB Atlas using the connection string.
+    client = MongoClient(uri)
+
+    # Navigate to the avianvision database, then to the sessions collection.
+    # MongoDB creates this collection on its own the first time someone signs in.
+    collection = client["avianvision"]["sessions"]
+
+    return collection
+
+
+def create_user_indexes():
+    """Sets up the rules MongoDB enforces on the users and sessions collections.
+    It is safe to run every time the API starts: if a rule already exists,
+    MongoDB leaves it alone."""
+
+    # Get the two collections the rules belong to.
+    users = get_users_collection()
+    sessions = get_sessions_collection()
+
+    # No two accounts can share a username.
+    users.create_index("username", unique=True)
+
+    # No two accounts can share an email (emails are saved in lowercase).
+    users.create_index("email", unique=True)
+
+    # Each login token must be unique so it always points to one sign-in.
+    sessions.create_index("token", unique=True)
+
+    # Sign-ins are deleted automatically 24 hours after they were made,
+    # so a forgotten sign-in does not stay valid forever.
+    sessions.create_index("created_at", expireAfterSeconds=86400)
