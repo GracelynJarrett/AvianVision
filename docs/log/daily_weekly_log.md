@@ -1331,73 +1331,23 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 ---
 
-## 
-**Day Goal:** 
-
-**What Was Done:** 
-
-**Challenges:** 
-
-**Blockers:** 
-
-**Summary:**
-
-
-**Time:**
-    - Total:
 
 ---
 
-## 
-**Day Goal:** 
+## Week 10 Review
 
-**What Was Done:** 
+**Week Goal:** Attach the new model to my systoem pipline and fix the dashboard
 
-**Challenges:** 
+**What Was Done:** I attached the new modle to my systome pipline and fix the dashboard
 
-**Blockers:** 
+**What Was Not Done:** I didnt creat the powerpoint
 
-**Summary:**
+**Challenges:** I was really busy 
 
-
-**Time:**
-    - Total:
-
----
-
-## 
-**Day Goal:** 
-
-**What Was Done:** 
-
-**Challenges:** 
-
-**Blockers:** 
-
-**Summary:**
-
-
-**Time:**
-    - Total:
-
----
-
-## Week [#] Review
-
-**Week Goal:** [The goal of the week — 1 sentence max]
-
-**What Was Done:** [What got done — 1 sentence max]
-
-**What Was Not Done:** [What didn't get done — 3 words min]
-
-**Challenges:** [The week's main challenge — 3 words min]
-
-**Carried Into Next Week:** [What's being added to next week's goals — 3 words min]
+**Carried Into Next Week:** create the powerpoint
 
 **Weekly Summary:**
-[Expand on everything above in a short paragraph. Cover what was done, what wasn't done 
-and why, main challenges, any changes to project files or the project plan, and what the 
-carry-over means for next week's goals.]
+    This week I finsh analysing the gate model and I added it to my systetom pipline. Now the users pic gost through the gate model and if it passes it gos to the predition model. After adding the gate model to the systemp pipline I worked on added small updateds to my dashboard. 
 
 ---
 
