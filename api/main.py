@@ -29,6 +29,9 @@ from src.mongodb_client import (
     get_species_observations_collection,
     create_user_indexes
 )
+
+# Account endpoints (sign up, sign in, sign out) live in src/account/account_routes.py.
+from src.account.account_routes import account_router
 from src.preprocessing import build_label_remap
 from src.species_classifier.test_predict import(
     load_class_names,
@@ -120,6 +123,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Switch on the account endpoints.
+app.include_router(account_router)
 
 # --- Helper files ---
 
