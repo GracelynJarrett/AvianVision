@@ -2,11 +2,10 @@
 import json
 import os
 import random
-import urllib.parse
-import urllib.request
 from datetime import datetime
 from io import BytesIO
 import pandas as pd
+from pathlib import Path
 
 
 # Third-Party Libraries
@@ -15,6 +14,7 @@ import numpy as np
 import tensorflow as tf
 from PIL import Image
 from datasets import load_dataset, load_dataset_builder
+import yaml
 
 # FastAPI
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
@@ -22,14 +22,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
 # Project Files
-from src.model_loader import get_model
+from src.model_loader import get_model, get_gate_model
 from src.mongodb_client import (
     get_predictions_collection,
     get_species_info_collection,
     get_species_observations_collection,
 )
 from src.preprocessing import build_label_remap
-from src.test_prediction import(
+from src.species_classifier.test_predict import(
     load_class_names,
     load_config
 
@@ -44,8 +44,15 @@ common_name = "BirdName"
 # They start as None and are filled in the first time someone requests a bird image.
 # After that first call, every image request reuses the cached values instantly.
 _hf_dataset = None
-_merged_id_to_row = None  # maps merged label ID (0-524) → first row index in the dataset
+_merged_id_to_row = None  # maps merged label ID (0-524) → list of every row index for that bird
 
+# Dataset row numbers of photos we never want to show (watermarks, bad crops, etc.).
+# To find a row number, open the photo link, press F12, go to the Network tab,
+# refresh, click the image request, and read "X-Dataset-Row" under Response Headers.
+SKIPPED_IMAGE_ROWS = {
+    252, # example: ABBOTTS BOOBY photo 3, watermark
+    253
+}
 
 def _build_image_index():
     """Loads the Hugging Face dataset and builds a label-to-row lookup table.
@@ -81,12 +88,12 @@ def _build_image_index():
 
     # Walk through every label value in the training split.
     # We only read the label column here — no image data is loaded into memory.
-    # For each merged species ID we record the first row index we encounter.
+    # For each merged species ID we keep a list of all its row indexes, in order.
+    # The first row in each list is the main bird photo (same one as before).
     index = {}
     for row_idx, raw_label_id in enumerate(_hf_dataset["label"]):
         merged_id = old_to_new[raw_label_id]
-        if merged_id not in index:
-            index[merged_id] = row_idx
+        index.setdefault(merged_id, []).append(row_idx)
 
     _merged_id_to_row = index
     return _hf_dataset, _merged_id_to_row
@@ -117,12 +124,23 @@ def load_json(filepath):
     with open(filepath, "r", encoding="utf-8") as file:
         return json.load(file)
 
+# Helper to read the bird gate cut-off from configs/api_config.yaml
+def load_gate_threshold():
+    """Reads gate_threshold from api_config.yaml. A bird score under it means the photo is not a bird."""
+    # main.py lives in api/, so the project root is one folder up
+    config_path = Path(__file__).resolve().parents[1] / "configs" / "api_config.yaml"
+    with open(config_path, "r", encoding="utf-8") as file:
+        api_cfg = yaml.safe_load(file)
+    return api_cfg["gate_threshold"]
 
 ## help to talks to mlflow
 from src.mlflow_setup import(
     setup_mlflow,
     EXPERIMENT_NAME
 )
+# Name of the MLflow experiment that holds the bird gate runs
+GATE_EXPERIMENT_NAME = "avianvision-bird-gate"
+
 
 # help to talk to mlflow
 def get_mlflow_status():
@@ -143,11 +161,13 @@ def get_mlflow_status():
     }
 
 # help see the runs in mlflow
-def get_mlflow_runs():
+# experiment_name picks which MLflow experiment to read (the classifier if nothing is passed in).
+# use_gate_metrics=True reads the bird gate's metric names instead of the classifier's.
+def get_mlflow_runs(experiment_name=EXPERIMENT_NAME, use_gate_metrics=False):
     setup_mlflow()
 
     experiment = mlflow.get_experiment_by_name(
-        EXPERIMENT_NAME
+        experiment_name
     )
 
     runs = mlflow.search_runs(
@@ -157,11 +177,15 @@ def get_mlflow_runs():
     base_model = None
     aggregation_models = []
     hyperparameter_models = []
-    best_model = None 
-       
+    best_model = None
+
     for _, run in runs.iterrows():
 
-        run_data = extract_run_metrics(run)
+        # Read the metrics with the helper that matches this model's metric names
+        if use_gate_metrics:
+            run_data = extract_gate_run_metrics(run)
+        else:
+            run_data = extract_run_metrics(run)
 
         run_name = run_data["run_name"].strip()
 
@@ -181,15 +205,15 @@ def get_mlflow_runs():
 
         else:
             print("FOUND BASE")
-            base_model = run_data 
-     
+            base_model = run_data
+
      # sorts the top 5 best Hyperuning model
     hyperparameter_models.sort(
         key=hyperparameter_sort_key,
         reverse=True)
-     
+
     top_5_hyperparameter_models = hyperparameter_models[:5]
-    
+
     return {
     "base_model": base_model,
     "aggregation_models": aggregation_models,
@@ -291,6 +315,53 @@ def hyperparameter_sort_key(model):
         -(model["validation"]["loss"] or 999) 
     )
 
+
+# help extract the bird gate metrics we want.
+# It uses the same layout as extract_run_metrics (train / validation / test),
+# so the stats page can show both models the same way. It also adds the gate-only
+# numbers: AUC, bird recall, not-bird recall, and the challenge set results.
+# Any metric a run did not log comes back as None.
+def extract_gate_run_metrics(run):
+    return {
+        "run_name": run["tags.mlflow.runName"],
+
+        "train": {
+            "accuracy": safe_metric(run.get("metrics.train_accuracy")),
+            "loss": safe_metric(run.get("metrics.train_loss")),
+            "auc": safe_metric(run.get("metrics.train_auc")),
+            "precision": safe_metric(run.get("metrics.train_precision")),
+            "recall": safe_metric(run.get("metrics.train_recall"))
+        },
+
+        "validation": {
+            "accuracy": safe_metric(run.get("metrics.val_accuracy")),
+            "f1_score": safe_metric(run.get("metrics.val_f1")),
+            "loss": safe_metric(run.get("metrics.val_loss")),
+            "precision": safe_metric(run.get("metrics.val_precision")),
+            "recall": safe_metric(run.get("metrics.val_recall")),
+            "auc": safe_metric(run.get("metrics.val_auc")),
+            "bird_recall": safe_metric(run.get("metrics.val_bird_recall")),
+            "not_bird_recall": safe_metric(run.get("metrics.val_not_bird_recall"))
+        },
+
+        "test": {
+            "accuracy": safe_metric(run.get("metrics.test_accuracy")),
+            "f1_score": safe_metric(run.get("metrics.test_f1")),
+            "loss": safe_metric(run.get("metrics.test_loss")),
+            "precision": safe_metric(run.get("metrics.test_precision")),
+            "recall": safe_metric(run.get("metrics.test_recall")),
+            "auc": safe_metric(run.get("metrics.test_auc")),
+            "bird_recall": safe_metric(run.get("metrics.test_bird_recall")),
+            "not_bird_recall": safe_metric(run.get("metrics.test_not_bird_recall"))
+        },
+
+        # Challenge set: the 438 tricky not-bird photos (planes, bats, butterflies, ...)
+        "challenge": {
+            "accuracy": safe_metric(run.get("metrics.challenge_accuracy")),
+            "let_through": safe_metric(run.get("metrics.challenge_let_through")),
+            "total": safe_metric(run.get("metrics.challenge_total"))
+        }
+    }
 
 #------ Health cheeker funtions --------------
 
@@ -516,8 +587,9 @@ def model_stats():
             "hyperparameters": load_json("api/data/hyperparameters.json"),
             "model_types": load_json("api/data/model_types.json")
         },
-         "mlflow": get_mlflow_runs()
-         
+         "mlflow": get_mlflow_runs(),
+         # Same layout as "mlflow", but read from the bird gate experiment
+         "gate_mlflow": get_mlflow_runs(GATE_EXPERIMENT_NAME, use_gate_metrics=True)
             
     }
 
@@ -589,6 +661,32 @@ def predict(file: UploadFile = File(...)):
         axis=0
     )
 
+    # ----- Bird Gate Check -----
+
+    # Run the bird gate before the species classifier. It gives one score from
+    # 0 to 1 for how likely the photo is a bird. If the score is under the gate
+    # threshold, the photo is not a bird, so we stop here: the species classifier
+    # does not run and nothing is saved to the predictions collection.
+    gate_threshold = load_gate_threshold()
+
+    gate_model = get_gate_model()
+
+    bird_score = float(
+        gate_model.predict(img_tensor, verbose=0)[0][0]
+    )
+
+    if bird_score < gate_threshold:
+        return {
+            "prediction": {
+                "species_label": "UNKNOWN",
+                "confidence": bird_score,
+                "accepted": False,
+                "reason": "not_a_bird",
+                "bird_score": bird_score
+            },
+            "bird": None
+        }
+
     # ----- Run Prediction -----
 
     model = get_model()
@@ -634,8 +732,8 @@ def predict(file: UploadFile = File(...)):
     # scattered across different species — this usually means the image is not a bird.
     # NOTE: This check catches uncertain OOD images (spread predictions) but cannot
     # catch falsely confident OOD images where one wrong class dominates (e.g., an
-    # airplane predicted as a specific bird at 95%+). That case requires a future
-    # binary pre-classifier gate.
+    # airplane predicted as a specific bird at 95%+). That case is now handled
+    # by the bird gate check above.
     spread = sum(p["confidence"] for p in top_5_predictions[1:])
 
     if spread > spread_threshold:
@@ -714,7 +812,47 @@ def predict(file: UploadFile = File(...)):
         "bird": bird_info
     }
 
+# /predictions/recent returns the most recently predicted birds, newest first, with no repeats
+@app.get("/predictions/recent")
+def get_recent_predictions(count: int = Query(default=6, ge=1, le=6)):
+    """Returns up to `count` (1 to 6, default 6) different species the user predicted most recently.
 
+    If the same bird was predicted more than once, it only shows up once,
+    using the time of its newest prediction. UNKNOWN results are skipped."""
+
+    collection = get_predictions_collection()
+
+    recent = list(collection.aggregate([
+        # Skip any saved prediction with no species or an UNKNOWN label
+        {"$match": {"species_label": {"$nin": [None, "UNKNOWN"]}}},
+
+        # Put the newest predictions first
+        {"$sort": {"timestamp": -1}},
+
+        # Combine repeats into one row per species, keeping its newest time
+        {"$group": {
+            "_id": "$species_label",
+            "scientific_name": {"$first": "$scientific_name"},
+            "last_predicted": {"$first": "$timestamp"}
+        }},
+
+        # Sort the combined rows newest first again, then keep only `count` of them
+        {"$sort": {"last_predicted": -1}},
+        {"$limit": count},
+
+        # Rename _id back to species_label for the dashboard
+        {"$project": {
+            "_id": 0,
+            "species_label": "$_id",
+            "scientific_name": 1,
+            "last_predicted": 1
+        }}
+    ]))
+
+    return {
+        "count": len(recent),
+        "predictions": recent
+    }
 
 
 
@@ -785,7 +923,7 @@ def get_bird(species_label: str):
 
 # /bird/{species_label}/image returns a representative photo for one species
 @app.get("/bird/{species_label}/image")
-def get_bird_image(species_label: str):
+def get_bird_image(species_label: str, photo: int = Query(default=0, ge=0, le=4)):
     """Streams a JPEG image of the requested bird species from the dataset.
 
     Looks up the species name in the 525-class label list to get its merged
@@ -825,11 +963,40 @@ def get_bird_image(species_label: str):
         )
 
     # ----- Load and Stream the Image -----
+    # ----- Pick Which Photo to Send -----
+
+    # All the row indexes for this bird, in dataset order.
+    rows = id_to_row[merged_id]
+
+    if photo == 0:
+        # Photo 0 is the main bird photo: always the first row, same as before.
+        row_idx = rows[0]
+    else:
+        # Photos 1-4 are plumage photos. They come from the other rows only,
+        # so they never repeat the main bird photo.
+                # Also leave out any rows on the skip list (watermarks, etc.).
+        other_rows = [r for r in rows[1:] if r not in SKIPPED_IMAGE_ROWS]
+
+        # Spread the 4 picks out across the bird's images so they are not
+        # all near each other (nearby rows often look alike).
+        step = max(len(other_rows) // 4, 1)
+        position = (photo - 1) * step
+
+        # If this bird does not have enough images, there is no photo to send.
+        if position >= len(other_rows):
+            raise HTTPException(
+                status_code=404,
+                detail=f"No photo {photo} for '{species_label}'."
+            )
+        row_idx = other_rows[position]
 
     # Load just the one dataset row we need — the HF library reads only that
     # record from the Arrow cache, so no other images are touched.
-    row_idx = id_to_row[merged_id]
     image = dataset[row_idx]["image"]
+    
+        # Print which dataset row this photo came from, so bad photos
+    # (like ones with watermarks) can be added to SKIPPED_IMAGE_ROWS.
+    print(f"[image] {species_label} photo {photo} -> dataset row {row_idx}")
 
     # Convert the PIL image to JPEG bytes, then send them back as a streaming response.
     # Converting to RGB first handles any greyscale or RGBA images in the dataset.
@@ -837,151 +1004,13 @@ def get_bird_image(species_label: str):
     image.convert("RGB").save(buffer, format="JPEG")
     buffer.seek(0)
 
-    return StreamingResponse(buffer, media_type="image/jpeg")
-
-
-# /bird/{species_label}/plumage returns up to 4 Wikimedia Commons image URLs for the species.
-# Results are cached as a JSON file so Wikimedia is only queried once per species.
-@app.get("/bird/{species_label}/plumage")
-def get_plumage_images(species_label: str):
-    """Returns a list of up to 4 Wikimedia Commons image URLs for the given bird species.
-
-    On the first request for a species, the endpoint looks up its scientific name in
-    MongoDB, queries the Wikimedia Commons API, saves the URL list to a local cache file,
-    then returns the URLs. All subsequent requests for the same species are served from
-    the cache file without hitting Wikimedia again."""
-
-    # ----- Normalize the Label -----
-
-    # Convert to uppercase and strip whitespace to match the MongoDB field format.
-    label = species_label.upper().strip()
-
-    # Build the cache file path — spaces in the label become underscores in the filename.
-    cache_dir = os.path.join(os.path.dirname(__file__), "plumage_cache")
-    cache_file = os.path.join(cache_dir, label.replace(" ", "_") + ".json")
-
-    # ----- Check Cache -----
-
-    # If a cache file already exists for this species, return it immediately
-    # without making any external network requests.
-    if os.path.exists(cache_file):
-        with open(cache_file, "r") as f:
-            return json.load(f)
-
-    # ----- Look Up Scientific Name -----
-
-    # The Wikimedia search works best with the scientific (Latin) name, which is
-    # less ambiguous than a common English name.
-    collection = get_species_info_collection()
-    doc = collection.find_one({"species_label": label}, {"scientific_name": 1, "_id": 0})
-
-    if not doc or not doc.get("scientific_name"):
-        # Species not in MongoDB — cache an empty result and return early.
-        result = {"images": []}
-        os.makedirs(cache_dir, exist_ok=True)
-        with open(cache_file, "w") as f:
-            json.dump(result, f)
-        return result
-
-    scientific_name = doc["scientific_name"]
-
-    # ----- Query Wikimedia Commons -----
-
-    # Adding "bird" to the search term biases Wikimedia toward bird-related files
-    # and reduces cross-contamination from fish or other species that share part of
-    # a scientific name. gsrnamespace=6 restricts results to the File: namespace.
-    # iiurlwidth=800 asks Wikimedia to return a resized 800px thumbnail URL.
-    # gsrlimit=20 requests extra candidates so we have room to filter bad ones out.
-    params = urllib.parse.urlencode({
-        "action": "query",
-        "generator": "search",
-        "gsrsearch": f"filetype:bitmap {scientific_name} bird",
-        "gsrnamespace": "6",
-        "prop": "imageinfo",
-        "iiprop": "url",
-        "iiurlwidth": "800",
-        "gsrlimit": "20",
-        "format": "json",
-    })
-    url = f"https://commons.wikimedia.org/w/api.php?{params}"
-
-    try:
-        # Wikimedia requires a User-Agent header identifying the application.
-        req = urllib.request.Request(url, headers={"User-Agent": "AvianVision/1.0"})
-        with urllib.request.urlopen(req, timeout=10) as response:
-            data = json.loads(response.read().decode("utf-8"))
-    except Exception:
-        # If the network request fails, return an empty result without caching
-        # so the next request will try again.
-        return {"images": []}
-
-    # ----- Filter Out Non-Photo Images -----
-
-    # Wikimedia results often include paintings, drawings, egg photos, taxidermy mounts,
-    # fish photos, range maps, and scientific illustrations. We filter these out by
-    # checking the filename for keywords that commonly appear in those file names.
-    BLOCKED_KEYWORDS = [
-        "egg", "eggs",
-        "painting", "painted",
-        "drawing", "drawn",
-        "illustration",
-        "taxidermy", "stuffed", "mounted",
-        "specimen",
-        "stamp",
-        "lithograph", "engraving",
-        "skeleton", "skull",
-        "map", "range", "distribution",
-        "habitat",
-        "fossil",
-        "nest",
-        "fish",
-        "feather",
-    ]
-
-    # Split the scientific name into its two words (genus and species) so we can
-    # check that at least one of them appears in the filename. This prevents
-    # results for completely unrelated species from slipping through.
-    sci_parts = [part.lower() for part in scientific_name.split() if len(part) > 3]
-
-    # ----- Extract Image URLs -----
-
-    # The response has a query.pages dict keyed by page ID.
-    # Each page has a title like "File:Robin_on_branch.jpg" and an imageinfo list.
-    # We apply two checks before keeping a URL:
-    #   1. The filename must not contain any blocked keyword.
-    #   2. The filename must contain at least one part of the scientific name,
-    #      so we reject results that don't belong to this species at all.
-    pages = data.get("query", {}).get("pages", {})
-    images = []
-    for page in pages.values():
-        # Pull the filename from the page title and convert to lowercase for matching
-        filename = page.get("title", "").lower().replace("file:", "").strip()
-
-        # Skip this result if the filename contains any blocked keyword
-        if any(keyword in filename for keyword in BLOCKED_KEYWORDS):
-            continue
-
-        # Skip if no part of the scientific name appears in the filename
-        if sci_parts and not any(part in filename for part in sci_parts):
-            continue
-
-        info = page.get("imageinfo", [])
-        if info and info[0].get("url"):
-            images.append(info[0]["url"])
-        if len(images) >= 2:
-            break
-
-    result = {"images": images}
-
-    # ----- Save to Cache -----
-
-    # Create the cache directory if it doesn't exist yet, then write the result.
-    os.makedirs(cache_dir, exist_ok=True)
-    with open(cache_file, "w") as f:
-        json.dump(result, f)
-
-    return result
-
+        # Send the dataset row number in a header so a bad photo (for example one
+    # with a watermark) can be found and added to SKIPPED_IMAGE_ROWS.
+    return StreamingResponse(
+        buffer,
+        media_type="image/jpeg",
+        headers={"X-Dataset-Row": str(row_idx)}
+    )
 
 # /occurrences returns bird Occurrences data
 # this endpoint is used for the maps and graphs
