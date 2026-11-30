@@ -1353,13 +1353,264 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 
 
-
-
-
-
-
-
-
 # Week 11 - Last week 
+**Week Goal:** Create the powerpoint and add the logo in feacher. 
+
+---
+
+## Monday November 30, 2026
+
+**Day Goal:** Creat the plain for the log in feacher and starte working on it
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+---
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+---
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+---
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+---
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+---
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+---
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+---
+
+## Week [#] Review
+
+**Week Goal:** [The goal of the week — 1 sentence max]
+
+**What Was Done:** [What got done — 1 sentence max]
+
+**What Was Not Done:** [What didn't get done — 3 words min]
+
+**Challenges:** [The week's main challenge — 3 words min]
+
+**Carried Into Next Week:** [What's being added to next week's goals — 3 words min]
+
+**Weekly Summary:**
+[Expand on everything above in a short paragraph. Cover what was done, what wasn't done 
+and why, main challenges, any changes to project files or the project plan, and what the 
+carry-over means for next week's goals.]
+
+---
+
 
 # Week 12 - Presintation
+**Week Goal:** [The goal of the week — 1 sentence max]
+
+---
+
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+---
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+---
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+---
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+---
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+---
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+---
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+---
+
+## Week [#] Review
+
+**Week Goal:** [The goal of the week — 1 sentence max]
+
+**What Was Done:** [What got done — 1 sentence max]
+
+**What Was Not Done:** [What didn't get done — 3 words min]
+
+**Challenges:** [The week's main challenge — 3 words min]
+
+**Carried Into Next Week:** [What's being added to next week's goals — 3 words min]
+
+**Weekly Summary:**
+[Expand on everything above in a short paragraph. Cover what was done, what wasn't done 
+and why, main challenges, any changes to project files or the project plan, and what the 
+carry-over means for next week's goals.]
+
+---
+
