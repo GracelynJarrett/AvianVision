@@ -6,7 +6,7 @@ from datetime import datetime
 from io import BytesIO
 import pandas as pd
 from pathlib import Path
-
+from typing import Optional
 
 # Third-Party Libraries
 import mlflow
@@ -17,7 +17,7 @@ from datasets import load_dataset, load_dataset_builder
 import yaml
 
 # FastAPI
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
@@ -31,7 +31,7 @@ from src.mongodb_client import (
 )
 
 # Account endpoints (sign up, sign in, sign out) live in src/account/account_routes.py.
-from src.account.account_routes import account_router
+from src.account.account_routes import account_router, get_current_user
 from src.preprocessing import build_label_remap
 from src.species_classifier.test_predict import(
     load_class_names,
@@ -632,7 +632,13 @@ def species():
 
 # /predict Endpoint returns the model prediction
 @app.post("/predict")
-def predict(file: UploadFile = File(...)):
+def predict(
+    file: UploadFile = File(...),
+    # Login token from the dashboard ("Bearer <token>"), sent when someone is signed in
+    authorization: Optional[str] = Header(None),
+    # Random guest ID from the dashboard (header name: X-Guest-Id), used when nobody is signed in
+    x_guest_id: Optional[str] = Header(None)
+):
 
     # ----- Validate File -----
 
@@ -779,6 +785,23 @@ def predict(file: UploadFile = File(...)):
     if bird_info:
         bird_info.pop("_id", None)
 
+
+    # ----- Who Made This Prediction -----
+
+    # If the login token belongs to a signed-in user, save their user ID.
+    # Otherwise save the guest ID the browser sent (cut to 64 characters so
+    # nobody can store a huge value). If neither was sent, both stay None,
+    # the same as the old predictions made before accounts existed.
+    user = get_current_user(authorization)
+
+    if user is not None:
+        user_id = str(user["_id"])
+        guest_id = None
+    else:
+        user_id = None
+        guest_id = x_guest_id.strip()[:64] if x_guest_id and x_guest_id.strip() else None
+
+
     # ----- Save Prediction -----
 
     predictions_collection = (
@@ -807,7 +830,13 @@ def predict(file: UploadFile = File(...)):
         None,
 
     "timestamp":
-        current_time
+        current_time,
+        
+    "user_id":
+        user_id,
+
+    "guest_id":
+        guest_id
 })
 
     # ----- Return Result -----
