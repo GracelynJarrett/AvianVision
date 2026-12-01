@@ -1376,15 +1376,15 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 ---
 
-## [Day of Week] 
+## Tusday December 1, 2026 
 
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+**Day Goal:** Create the powerpoint and finnish adding in the log in feacher
 
-**What Was Done:** [What was accomplished — 1 sentence max]
+**What Was Done:** 
 
-**Challenges:** [Any challenges faced — 3 words min]
+**Challenges:** 
 
-**Blockers:** [Anything stopping progress — or write "None"]
+**Blockers:** 
 
 **Summary:**
 [Expand on everything above in a short paragraph. Include what was done, any challenges, 
