@@ -1362,6 +1362,24 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 **Day Goal:** Creat the plain for the log in feacher and starte working on it
 
+**What Was Done:** I created a plain for the account feacher, I also had two different users test out and give feed back for my project so far. 
+
+**Challenges:** no challenges
+
+**Blockers:** I have a head cold
+
+**Summary:**
+    Today I created a plain for the account feacher and started working on it. I had two different users test out and give me feed back for my project so far.
+
+**Time:**
+    - Total: 5 hours
+
+---
+
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
 **What Was Done:** [What was accomplished — 1 sentence max]
 
 **Challenges:** [Any challenges faced — 3 words min]
@@ -1372,6 +1390,26 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 [Expand on everything above in a short paragraph. Include what was done, any challenges, 
 any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
+**Time:**
+    - Total:
+---
+
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+**Time:**
+    - Total:
 ---
 ## [Day of Week] 
 
@@ -1387,6 +1425,8 @@ any changes made to project files or the project plan, and anything worth noting
 [Expand on everything above in a short paragraph. Include what was done, any challenges, 
 any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
+**Time:**
+    - Total:
 ---
 ## [Day of Week] 
 
@@ -1402,6 +1442,8 @@ any changes made to project files or the project plan, and anything worth noting
 [Expand on everything above in a short paragraph. Include what was done, any challenges, 
 any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
+**Time:**
+    - Total:
 ---
 ## [Day of Week] 
 
@@ -1417,6 +1459,8 @@ any changes made to project files or the project plan, and anything worth noting
 [Expand on everything above in a short paragraph. Include what was done, any challenges, 
 any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
+**Time:**
+    - Total:
 ---
 ## [Day of Week] 
 
@@ -1432,6 +1476,8 @@ any changes made to project files or the project plan, and anything worth noting
 [Expand on everything above in a short paragraph. Include what was done, any challenges, 
 any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
+**Time:**
+    - Total:
 ---
 ## [Day of Week] 
 
@@ -1447,22 +1493,10 @@ any changes made to project files or the project plan, and anything worth noting
 [Expand on everything above in a short paragraph. Include what was done, any challenges, 
 any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
+**Time:**
+    - Total:
 ---
-## [Day of Week] 
 
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
----
 
 ## Week [#] Review
 
@@ -1503,6 +1537,26 @@ carry-over means for next week's goals.]
 [Expand on everything above in a short paragraph. Include what was done, any challenges, 
 any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
+**Time:**
+    - Total:
+---
+
+## [Day of Week] 
+
+**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+
+**What Was Done:** [What was accomplished — 1 sentence max]
+
+**Challenges:** [Any challenges faced — 3 words min]
+
+**Blockers:** [Anything stopping progress — or write "None"]
+
+**Summary:**
+[Expand on everything above in a short paragraph. Include what was done, any challenges, 
+any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
+**Time:**
+    - Total:
 ---
 ## [Day of Week] 
 
@@ -1518,6 +1572,8 @@ any changes made to project files or the project plan, and anything worth noting
 [Expand on everything above in a short paragraph. Include what was done, any challenges, 
 any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
+**Time:**
+    - Total:
 ---
 ## [Day of Week] 
 
@@ -1533,6 +1589,8 @@ any changes made to project files or the project plan, and anything worth noting
 [Expand on everything above in a short paragraph. Include what was done, any challenges, 
 any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
+**Time:**
+    - Total:
 ---
 ## [Day of Week] 
 
@@ -1548,6 +1606,8 @@ any changes made to project files or the project plan, and anything worth noting
 [Expand on everything above in a short paragraph. Include what was done, any challenges, 
 any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
+**Time:**
+    - Total:
 ---
 ## [Day of Week] 
 
@@ -1563,6 +1623,8 @@ any changes made to project files or the project plan, and anything worth noting
 [Expand on everything above in a short paragraph. Include what was done, any challenges, 
 any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
+**Time:**
+    - Total:
 ---
 ## [Day of Week] 
 
@@ -1578,22 +1640,10 @@ any changes made to project files or the project plan, and anything worth noting
 [Expand on everything above in a short paragraph. Include what was done, any challenges, 
 any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
+**Time:**
+    - Total:
 ---
-## [Day of Week] 
 
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
----
 
 ## Week [#] Review
 
@@ -1613,4 +1663,3 @@ and why, main challenges, any changes to project files or the project plan, and 
 carry-over means for next week's goals.]
 
 ---
-
