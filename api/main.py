@@ -13,11 +13,13 @@ import mlflow
 import numpy as np
 import tensorflow as tf
 from PIL import Image
+from bson import ObjectId
 from datasets import load_dataset, load_dataset_builder
 import yaml
 
 # FastAPI
-from fastapi import FastAPI, File, Header, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile
+from fastapi.security import HTTPBearer
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
@@ -27,7 +29,8 @@ from src.mongodb_client import (
     get_predictions_collection,
     get_species_info_collection,
     get_species_observations_collection,
-    create_user_indexes
+    create_user_indexes,
+    get_photos_bucket
 )
 
 # Account endpoints (sign up, sign in, sign out) live in src/account/account_routes.py.
@@ -110,7 +113,10 @@ def _build_image_index():
 app = FastAPI( # creat a new FastAPI server
     title="AvianVision Backend", 
     description="Backend API for bird prediction and species information",
-    version="1.0.0"
+    version="1.0.0", 
+        # Adds an "Authorize" button to the /docs page so tests can send a login token.
+    # auto_error=False means requests without a token (guests) still work as before.
+    dependencies=[Depends(HTTPBearer(auto_error=False))]
 )
 
 app.add_middleware(
@@ -658,7 +664,11 @@ def predict(
 
     # ----- Preprocess Image -----
 
-    image = Image.open(file.file).convert("RGB")
+        # Read the uploaded file once and keep the bytes, so the same photo can be
+    # used by the model now and saved in GridFS later.
+    image_bytes = file.file.read()
+
+    image = Image.open(BytesIO(image_bytes)).convert("RGB")
 
     img_array = np.array(image)
 
@@ -808,7 +818,27 @@ def predict(
         get_predictions_collection()
     )
 
+    # Make the prediction's id now, so the photo and the prediction can point at each other.
+    prediction_id = ObjectId()
+
+    # Save the uploaded photo in GridFS. Its metadata says which prediction it belongs to
+    # and who uploaded it (a user ID, or a guest ID for guests).
+    photo_id = get_photos_bucket().put(
+        image_bytes,
+        filename=file.filename,
+        metadata={
+            "prediction_id": str(prediction_id),
+            "user_id": user_id,
+            "guest_id": guest_id,
+            "content_type": file.content_type,
+            "uploaded_at": current_time
+        }
+    )
+
     predictions_collection.insert_one({
+    "_id":
+        prediction_id,
+
     "species_label": predicted_label,
 
     "scientific_name":
@@ -836,7 +866,10 @@ def predict(
         user_id,
 
     "guest_id":
-        guest_id
+        guest_id,
+     
+    "photo_id":
+        str(photo_id)    
 })
 
     # ----- Return Result -----
@@ -904,7 +937,56 @@ def get_recent_predictions(
         "predictions": recent
     }
 
+# /predictions/{prediction_id}/photo returns the photo uploaded for one prediction,
+# but only to the signed-in user who made that prediction
+@app.get("/predictions/{prediction_id}/photo")
+def get_prediction_photo(
+    prediction_id: str,
+    # Login token from the dashboard ("Bearer <token>")
+    authorization: Optional[str] = Header(None)
+):
+    """Streams the saved photo for one of the signed-in user's predictions.
+    Guests, other users, and unknown ids all get an error, so nobody can see
+    a photo that isn't theirs."""
 
+    # ----- Who Is Asking -----
+
+    # Only signed-in users can see saved photos.
+    user = get_current_user(authorization)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Please sign in first.")
+
+    # ----- Find The Prediction -----
+
+    # A prediction id must be a valid MongoDB id (24 letters and numbers).
+    if not ObjectId.is_valid(prediction_id):
+        raise HTTPException(status_code=404, detail="Photo not found.")
+
+    # Look for the prediction, but only among this user's own predictions.
+    prediction = get_predictions_collection().find_one({
+        "_id": ObjectId(prediction_id),
+        "user_id": str(user["_id"])
+    })
+
+    # Not found, not theirs, or an old prediction saved before photos were kept.
+    if prediction is None or not prediction.get("photo_id"):
+        raise HTTPException(status_code=404, detail="Photo not found.")
+
+    # ----- Load And Send The Photo -----
+
+    # Read the photo from GridFS using the id saved on the prediction.
+    try:
+        photo = get_photos_bucket().get(ObjectId(prediction["photo_id"]))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Photo not found.")
+
+    # Send it back with the file type it was uploaded as (JPG, PNG or WEBP).
+    content_type = (photo.metadata or {}).get("content_type") or "image/jpeg"
+
+    return StreamingResponse(
+        BytesIO(photo.read()),
+        media_type=content_type
+    )
 
 # /birds/random returns N randomly selected birds for use in slideshows
 @app.get("/birds/random")

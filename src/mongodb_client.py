@@ -10,7 +10,8 @@
 #   predictions          — one document per photo the model has classified
 #   users                — one document per account (hashed password, never the real one)
 #   sessions             — one document per sign-in (login token and the user it belongs to)
-#
+#   photos (GridFS)      — uploaded photos, one per saved prediction (photos.files + photos.chunks)
+
 # Usage: Import the getter for the collection you need (for example
 # get_predictions_collection() or get_users_collection()) in any script
 # that needs to interact with MongoDB.
@@ -19,7 +20,7 @@ import os
 
 from dotenv import load_dotenv
 from pymongo import MongoClient
-
+import gridfs
 
 def get_species_info_collection():
     """Connects to MongoDB Atlas and returns the species_info collection.
@@ -128,7 +129,6 @@ def get_sessions_collection():
 
     return collection
 
-
 def create_user_indexes():
     """Sets up the rules MongoDB enforces on the users and sessions collections.
     It is safe to run every time the API starts: if a rule already exists,
@@ -150,3 +150,23 @@ def create_user_indexes():
     # Sign-ins are deleted automatically 24 hours after they were made,
     # so a forgotten sign-in does not stay valid forever.
     sessions.create_index("created_at", expireAfterSeconds=86400)
+
+def get_photos_bucket():
+    """Connects to MongoDB Atlas and returns the GridFS storage for uploaded photos.
+    Each photo is stored in two collections MongoDB creates on its own:
+    photos.files (one document per photo, with its metadata) and
+    photos.chunks (the photo's bytes, split into pieces)."""
+
+    # Load the .env file so the MongoDB connection string is available.
+    load_dotenv()
+
+    # Read the connection string from the environment.
+    uri = os.getenv("MONGODB_URI")
+
+    # Connect to MongoDB Atlas using the connection string.
+    client = MongoClient(uri)
+
+    # Use the avianvision database, with "photos" as the name of the file storage.
+    bucket = gridfs.GridFS(client["avianvision"], collection="photos")
+
+    return bucket
