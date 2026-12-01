@@ -2,6 +2,8 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import TableauEmbed from "@/conmponents/TableauEmbed";
+import Link from "next/link";
+import { authHeaders, useCurrentUser } from "@/lib/auth";
 
 // Not used right now. Kept so it is easy to bring back later for guest mode.
 const DEFAULT_BIRD = "EUROPEAN TURTLE DOVE";
@@ -208,6 +210,15 @@ function BirdPageInner() {
     const [birdDataLoading, setBirdDataLoading] = useState(true);
     const [birdImage, setBirdImage] = useState<string | null>(null);
 
+    // Who is signed in (null = guest). Only signed-in users can use their past predictions.
+    const { user } = useCurrentUser();
+
+    // The newest bird this user predicted, used by the "Last Prediction" button
+    const [latestPrediction, setLatestPrediction] = useState<string | null>(null);
+
+    // True after a guest clicks "Last Prediction", to show the "please sign in first" message
+    const [showSignInMessage, setShowSignInMessage] = useState(false);
+
 
     // Which page of prey items to show (10 at a time); resets when bird changes
     // True once we know which bird to show, so the Tableau charts only load once, for the right bird
@@ -237,12 +248,15 @@ function BirdPageInner() {
         // A ?species= link (like "Learn more" in the slideshow) always wins, so do nothing
         if (searchParams.get("species")) return;
 
-        fetch("http://127.0.0.1:8000/predictions/recent?count=1")
+        // authHeaders() sends the login token, so the API returns only this user's predictions
+        // (guests get an empty list, so they see a random bird)
+        fetch("http://127.0.0.1:8000/predictions/recent?count=1", { headers: authHeaders() })
             .then(response => response.json())
             .then(data => {
                 // Take the newest predicted bird; if there are none, a random bird is picked below
                 const latest = data.predictions?.[0]?.species_label;
                 if (latest) {
+                    setLatestPrediction(latest);
                     setSearchQuery(latest);
                     setSelectedBird(latest);
                 }
@@ -344,6 +358,18 @@ function BirdPageInner() {
         setPreyPage(0);
     }
 
+    // Shows the user's newest predicted bird. Guests get the "please sign in first" message instead.
+    function handleLastPrediction() {
+        if (!user) {
+            setShowSignInMessage(true);
+            return;
+        }
+        if (!latestPrediction) return;
+        setSearchQuery(latestPrediction);
+        setSelectedBird(latestPrediction);
+        setPreyPage(0);
+    }
+
     return (
         <main className="flex-1 min-w-0 bg-[#f8f9f9] p-6 flex flex-col gap-5">
 
@@ -372,7 +398,22 @@ function BirdPageInner() {
                     >
                         Random Bird
                     </button>
+                    {/* Last Prediction: faded for guests (clicking shows the sign-in message);
+                        turned off for signed-in users who have no predictions yet */}
+                    <button
+                        onClick={handleLastPrediction}
+                        disabled={!!user && !latestPrediction}
+                        className={`rounded-lg border border-[#d6d9dc] bg-white px-5 py-2.5 text-base font-semibold text-[#232629] hover:bg-[#f1f2f3] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${!user ? "opacity-50" : ""}`}
+                    >
+                        Last Prediction
+                    </button>
                 </div>
+                {/* Message for guests who try to use their past predictions */}
+                {showSignInMessage && !user && (
+                    <p className="mt-3 text-sm text-red-600 font-medium">
+                        Please <Link href="/signin" className="underline">sign in</Link> first to use your past predictions.
+                    </p>
+                )}
             </div>
 
             {/* ── Bird image + key info ─────────────────────────────────────────── */}

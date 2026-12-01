@@ -41,3 +41,10 @@ X 9. update the image size on the predict page
   * Fix the lag for the loading up of the pages
   * fix the lag of swiching pages
   * fix the lag of making a prediction
+
+
+
+# Sing up/creat an account
+- when you sign up for an account it should show you a congulation singe and an opion of going back to the sign in page or the home page
+- I need to play around with the sign in/ creat page layout and dezine
+- when sign in the sign in hav should still be ative but it just a message with a button at to sign out 

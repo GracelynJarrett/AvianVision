@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import TableauEmbed from "@/conmponents/TableauEmbed";
+import Link from "next/link";
+import { authHeaders, useCurrentUser } from "@/lib/auth";
 
 // Converts ALL-CAPS species labels to Title Case for display
 function toTitleCase(str: string): string {
@@ -72,6 +74,12 @@ export default function SpeciesPage() {
     // True once we know which bird goes in Bird 1, so the page can say "Loading" instead of "Select a species"
     const [slotsReady, setSlotsReady] = useState(false);
 
+    // Who is signed in (null = guest). Only signed-in users can use their past predictions.
+    const { user } = useCurrentUser();
+
+    // True after a guest clicks "Use recent predictions", to show the "please sign in first" message
+    const [showSignInMessage, setShowSignInMessage] = useState(false);
+
     // In-memory cache so switching back to a previously viewed bird is instant
     const birdDataCache = useRef<Map<string, any>>(new Map());
 
@@ -97,7 +105,9 @@ export default function SpeciesPage() {
 
     // Put the user's most recent prediction in slot 1 (Bird 1); if there are none, a random bird is picked below
     useEffect(() => {
-        fetch("http://127.0.0.1:8000/predictions/recent?count=6")
+        // authHeaders() sends the login token, so the API returns only this user's predictions
+        // (guests get an empty list, so Bird 1 gets a random bird)
+        fetch("http://127.0.0.1:8000/predictions/recent?count=6", { headers: authHeaders() })
             .then(r => r.json())
             .then(data => {
                 // Save all recent birds for the button, then use the newest one for slot 1
@@ -194,6 +204,11 @@ export default function SpeciesPage() {
 
     // Fills the slots with up to 6 recent predictions, newest in Bird 1; leftover slots are emptied
     function handleUseRecent() {
+        // Guests get the "please sign in first" message instead
+        if (!user) {
+            setShowSignInMessage(true);
+            return;
+        }
         const nextSlots: (string | null)[] = [null, null, null, null, null, null];
         const nextInputs: string[] = ["", "", "", "", "", ""];
         recentBirds.slice(0, 6).forEach((label, i) => {
@@ -623,14 +638,21 @@ export default function SpeciesPage() {
                     <p className="text-sm text-[#9199a1]">Pick up to 6 birds to compare.</p>
                 </div>
 
-                {/* Fills the slots with recent predictions; only clickable once there are 2 or more */}
+                {/* Fills the slots with recent predictions. Signed in: only clickable once there are 2 or more.
+                    Guests: faded, and clicking shows the sign-in message. */}
                 <button
                     onClick={handleUseRecent}
-                    disabled={recentBirds.length < 2}
-                    className="w-full rounded-lg bg-[#ffbc88] px-3 py-2 text-sm font-semibold text-[#232629] hover:bg-[#ff9f5a] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    disabled={!!user && recentBirds.length < 2}
+                    className={`w-full rounded-lg bg-[#ffbc88] px-3 py-2 text-sm font-semibold text-[#232629] hover:bg-[#ff9f5a] transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${!user ? "opacity-40" : ""}`}
                 >
-                    Use recent predictions ({recentBirds.length})
+                    {user ? `Use recent predictions (${recentBirds.length})` : "Use recent predictions"}
                 </button>
+                {/* Message for guests who try to use their past predictions */}
+                {showSignInMessage && !user && (
+                    <p className="text-sm text-red-600 font-medium">
+                        Please <Link href="/signin" className="underline">sign in</Link> first to use your past predictions.
+                    </p>
+                )}
 
                 {/* Six search slots */}
                 {slots.map((label, i) => (

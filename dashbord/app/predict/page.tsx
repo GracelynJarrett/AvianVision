@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import TableauEmbed from "@/conmponents/TableauEmbed";
+import { authHeaders } from "@/lib/auth";
 
 // Converts ALL-CAPS species labels to Title Case for display
 function toTitleCase(str: string): string {
@@ -150,7 +151,9 @@ export default function PredictPage() {
             // Build multipart form data — the API expects the file under the key "file"
             const form = new FormData();
             form.append("file", file);
-            const res = await fetch("http://127.0.0.1:8000/predict", { method: "POST", body: form });
+            // authHeaders() adds the login token (if signed in) and this browser's guest ID,
+            // so the API can save who made the prediction
+            const res = await fetch("http://127.0.0.1:8000/predict", { method: "POST", body: form, headers: authHeaders() });
             data = await res.json();
             // If the API returned a top-level error field, show it and stop
             if (data.error) { setApiError(data.error); setLoading(false); return; }

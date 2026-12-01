@@ -853,7 +853,11 @@ def predict(
 
 # /predictions/recent returns the most recently predicted birds, newest first, with no repeats
 @app.get("/predictions/recent")
-def get_recent_predictions(count: int = Query(default=6, ge=1, le=6)):
+def get_recent_predictions(
+    count: int = Query(default=6, ge=1, le=6),
+    # Login token from the dashboard ("Bearer <token>"); guests send none
+    authorization: Optional[str] = Header(None)
+):
     """Returns up to `count` (1 to 6, default 6) different species the user predicted most recently.
 
     If the same bird was predicted more than once, it only shows up once,
@@ -861,9 +865,16 @@ def get_recent_predictions(count: int = Query(default=6, ge=1, le=6)):
 
     collection = get_predictions_collection()
 
+    # Only signed-in users have recent predictions. Guests get an empty list,
+    # so the pages fall back to a random bird just like when there are no predictions.
+    user = get_current_user(authorization)
+    if user is None:
+        return {"count": 0, "predictions": []}
+
     recent = list(collection.aggregate([
         # Skip any saved prediction with no species or an UNKNOWN label
-        {"$match": {"species_label": {"$nin": [None, "UNKNOWN"]}}},
+                # Only this user's predictions, skipping any with no species or an UNKNOWN label
+        {"$match": {"user_id": str(user["_id"]), "species_label": {"$nin": [None, "UNKNOWN"]}}},
 
         # Put the newest predictions first
         {"$sort": {"timestamp": -1}},
