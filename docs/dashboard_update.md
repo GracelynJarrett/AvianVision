@@ -44,7 +44,14 @@ X 9. update the image size on the predict page
 
 
 
-# Sing up/creat an account
+# need to fix before createing the new pages
+
+## Sing up/creat an account
 - when you sign up for an account it should show you a congulation singe and an opion of going back to the sign in page or the home page
 - I need to play around with the sign in/ creat page layout and dezine
 - when sign in the sign in hav should still be ative but it just a message with a button at to sign out 
+
+## my record 
+- when the photos are loading the bird icon should be the logo
+- there shouldnt be repeted bird
+- if the bird is already selcted make it so the user cant selet it again

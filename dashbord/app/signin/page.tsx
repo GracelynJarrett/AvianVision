@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { getToken, signIn, signUp } from "@/lib/auth";
 
@@ -27,6 +28,9 @@ export default function SignInPage() {
     // True if this tab is already signed in (shows a short message instead of the forms)
     const [alreadySignedIn, setAlreadySignedIn] = useState(false);
 
+    // True right after an account is made (shows the congratulations screen)
+    const [signedUp, setSignedUp] = useState(false);
+
     // True while waiting for the API
     const [loading, setLoading] = useState(false);
 
@@ -52,11 +56,24 @@ export default function SignInPage() {
     }, []);
 
     // Switches between the two forms and clears old error messages
+    // Empties every box on both forms
+    function clearForms() {
+        setLogin("");
+        setPassword("");
+        setUsername("");
+        setEmail("");
+        setFirstName("");
+        setLastName("");
+        setConfirmPassword("");
+        setBirthMonth("");
+        setBirthDay("");
+    }
+
+    // Switches between the two forms, clears old error messages and empties the boxes
     function switchMode(next: "signin" | "signup") {
         setMode(next);
         setErrors([]);
-        setPassword("");
-        setConfirmPassword("");
+        clearForms();
     }
 
     // Sends the sign-in form; on success goes to the home page
@@ -98,7 +115,19 @@ export default function SignInPage() {
             setErrors(problems);
             return;
         }
-        router.push("/");
+        // Account made: show the congratulations screen
+        setSignedUp(true);
+    }
+
+    // "Sign in" button on the congratulations screen:
+    // goes back to the Sign in tab with the new username already filled in
+    // "Sign in" button on the congratulations screen:
+    // empties the forms, then opens the Sign in tab with the new username filled in
+    function goToSignIn() {
+        const newUsername = username.trim();
+        setSignedUp(false);
+        switchMode("signin");
+        setLogin(newUsername);
     }
 
     return (
@@ -117,6 +146,35 @@ export default function SignInPage() {
                         <Link href="/" className="text-base font-semibold text-blue-600 hover:underline">
                             Go to the home page →
                         </Link>
+                    </div>
+                ) : signedUp ? (
+                    // ----- Account made: congratulations screen -----
+                    <div className="flex flex-col items-center text-center gap-3 py-2">
+                        {/* Your cockatiel logo from public/logo_head.svg */}
+                        <Image src="/logo_head.svg" alt="AvianVision logo" width={72} height={72} className="h-[72px] w-[72px]" unoptimized />
+                        <h1 className="text-xl font-bold text-[#232629]">
+                            Congratulations, {firstName.trim()}!
+                        </h1>
+                        <p className="text-base text-[#6a737c]">
+                            Your AvianVision account is ready.
+                        </p>
+                        {/* The two choices: sign in now, or go to the home page */}
+                        <div className="flex flex-col sm:flex-row gap-3 w-full mt-2">
+                            <button
+                                type="button"
+                                onClick={goToSignIn}
+                                className="flex-1 px-4 py-2 bg-[#ffbc88] text-[#232629] font-semibold text-base rounded hover:bg-[#ff9f5a] transition-colors"
+                            >
+                                Sign in
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => router.push("/")}
+                                className="flex-1 px-4 py-2 border border-[#d6d9dc] bg-white text-[#232629] font-semibold text-base rounded hover:bg-[#f1f2f3] transition-colors"
+                            >
+                                Go to home page
+                            </button>
+                        </div>
                     </div>
                 ) : (
                     <>
