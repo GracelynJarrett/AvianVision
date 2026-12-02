@@ -32,10 +32,11 @@ const STAGES = [
     { id: 5, label: "Final Evaluation" },
 ] as const;
 
-// The two models the toggle at the top can switch between
+// The two models the toggle at the top can switch between.
+// Bird Gate is listed first because the gate runs before the species classifier in AvianVision.
 const MODELS = [
-    { id: "classifier", label: "Species Classifier" },
     { id: "gate", label: "Bird Gate" },
+    { id: "classifier", label: "Species Classifier" },
 ] as const;
 
 // The stats page shows how the AvianVision AI model was trained and how well it performs
