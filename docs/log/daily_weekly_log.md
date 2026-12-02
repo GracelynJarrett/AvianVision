@@ -1380,18 +1380,17 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 **Day Goal:** Create the powerpoint and finnish adding in the log in feacher
 
-**What Was Done:** 
+**What Was Done:** the powerpoint was created, the added feacher log was finnish bing added
 
-**Challenges:** 
+**Challenges:** no challenges
 
-**Blockers:** 
+**Blockers:** I still have a cold
 
 **Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+    Today I finnish added the account feacher and I created the powerpoint
 
 **Time:**
-    - Total:
+    - Total: 4 hours 30 m
 ---
 
 ## [Day of Week] 
