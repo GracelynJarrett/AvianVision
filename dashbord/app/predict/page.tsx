@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import TableauEmbed from "@/conmponents/TableauEmbed";
-import { authHeaders } from "@/lib/auth";
+import { authHeaders, useCurrentUser } from "@/lib/auth";
 
 // Converts ALL-CAPS species labels to Title Case for display
 function toTitleCase(str: string): string {
@@ -100,6 +100,15 @@ export default function PredictPage() {
     // Ref to the hidden file input so the upload label click can open the browser file picker
     const fileInputRef = useRef<HTMLInputElement>(null);
 
+    // Who is signed in (null = guest). Only signed-in users can use their last prediction.
+    const { user } = useCurrentUser();
+
+    // True while the last prediction is loading
+    const [loadingLast, setLoadingLast] = useState(false);
+
+    // True after a guest clicks "Use Last Prediction", to show the "please sign in first" message
+    const [showSignInMessage, setShowSignInMessage] = useState(false);
+
     // Called when the user picks a file — either by label click or browsing
     function handleFile(picked: File) {
         // Check the file type before doing anything else
@@ -183,6 +192,59 @@ export default function PredictPage() {
         }
     }
 
+    // Loads the user's newest saved prediction back into the page: their uploaded photo
+    // in the preview, plus the result card and tabs. The model does not run again.
+    // Guests get the "please sign in first" message instead.
+    async function handleUseLastPrediction() {
+        if (!user) {
+            setShowSignInMessage(true);
+            return;
+        }
+        setLoadingLast(true);
+        try {
+            // 1. Get the newest record (only this user's own predictions)
+            const res = await fetch("http://127.0.0.1:8000/predictions/mine?limit=1", { headers: authHeaders() });
+            if (!res.ok) throw new Error("Could not load records");
+            const record = (await res.json()).records?.[0];
+            if (!record) {
+                setApiError("You don't have any saved predictions yet. Identify a bird first.");
+                return;
+            }
+
+            // 2. Get the bird's information for the tabs (diet, taxonomy, history, ...)
+            const birdRes = await fetch(`http://127.0.0.1:8000/bird/${encodeURIComponent(record.species_label)}`);
+            const birdJson = await birdRes.json();
+
+            // 3. Start from a clean page, then fill it with the saved prediction
+            handleClear();
+            setResult({
+                prediction: {
+                    species_label: record.species_label,
+                    confidence: record.confidence,
+                    accepted: true,
+                    top_5_predictions: record.top_5_predictions ?? [],
+                },
+                bird: birdJson.bird ?? null,
+            });
+
+            // 4. Show the photo the user uploaded in the preview box (old predictions have none)
+            if (record.has_photo) {
+                const photoRes = await fetch(`http://127.0.0.1:8000/predictions/${record.prediction_id}/photo`, { headers: authHeaders() });
+                if (photoRes.ok) setPreview(URL.createObjectURL(await photoRes.blob()));
+            }
+
+            // 5. Load the species photo for the result card, same as after a new prediction
+            fetch(`http://127.0.0.1:8000/bird/${encodeURIComponent(record.species_label)}/image`)
+                .then(r => { if (!r.ok) throw new Error("Image fetch failed"); return r.blob(); })
+                .then(blob => setBirdImage(URL.createObjectURL(blob)))
+                .catch(() => console.error("Could not load species image for", record.species_label));
+        } catch {
+            setApiError("Could not load your last prediction. Make sure the API is running.");
+        } finally {
+            setLoadingLast(false);
+        }
+    }
+
     return (
         // Two-panel layout: fixed left aside for upload controls, flex-1 right area for results
         <main className="flex-1 min-w-0 flex items-stretch bg-[#f8f9f9]">
@@ -251,6 +313,21 @@ export default function PredictPage() {
                         </button>
                     )}
                 </div>
+
+                {/* Use Last Prediction: faded for guests (clicking shows the sign-in message) */}
+                <button
+                    onClick={handleUseLastPrediction}
+                    disabled={loadingLast}
+                    className={`px-4 py-2 rounded border border-[#d6d9dc] bg-white text-[#232629] font-semibold text-base hover:bg-[#f1f2f3] transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${!user ? "opacity-50" : ""}`}
+                >
+                    {loadingLast ? "Loading…" : "Use Last Prediction"}
+                </button>
+                {/* Message for guests who try to use their last prediction */}
+                {showSignInMessage && !user && (
+                    <p className="text-sm text-red-600 font-medium">
+                        Please <Link href="/signin" className="underline">sign in</Link> first to use your last prediction.
+                    </p>
+                )}
 
                 {/* Info box — file type guidance */}
                 <div className="bg-[#e8f4fd] border border-[#b3d9f7] rounded-lg p-3 text-sm leading-relaxed text-[#2d6fa9]">

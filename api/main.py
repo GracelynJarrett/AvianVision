@@ -61,7 +61,7 @@ _merged_id_to_row = None  # maps merged label ID (0-524) → list of every row i
 # refresh, click the image request, and read "X-Dataset-Row" under Response Headers.
 SKIPPED_IMAGE_ROWS = {
     252, # example: ABBOTTS BOOBY photo 3, watermark
-    253
+    253,
 }
 
 def _build_image_index():
@@ -987,6 +987,70 @@ def get_prediction_photo(
         BytesIO(photo.read()),
         media_type=content_type
     )
+
+# /predictions/mine returns the signed-in user's own predictions (their records), newest first
+@app.get("/predictions/mine")
+def get_my_predictions(
+    # How many records to send back at once (newest first)
+    limit: int = Query(default=20, ge=1, le=100),
+    # How many of the newest records to skip, for a "Show more" button
+    skip: int = Query(default=0, ge=0),
+    # Login token from the dashboard ("Bearer <token>")
+    authorization: Optional[str] = Header(None)
+):
+    """Returns one page of the signed-in user's saved predictions, newest first.
+    Each record has the prediction id (used to load its photo), the species,
+    the confidence, when it was made, and whether a photo was saved with it.
+    Guests get an error, because records are only for signed-in users."""
+
+    # ----- Who Is Asking -----
+
+    user = get_current_user(authorization)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Please sign in first.")
+
+    # ----- Find This User's Predictions -----
+
+    collection = get_predictions_collection()
+
+    # Only this user's predictions, skipping any with no species or an UNKNOWN label
+    query = {
+        "user_id": str(user["_id"]),
+        "species_label": {"$nin": [None, "UNKNOWN"]}
+    }
+
+    # Total number of records, so the dashboard knows whether to show "Show more"
+    total = collection.count_documents(query)
+
+    # Newest first, then skip and limit to get just this page
+    documents = (
+        collection.find(query)
+        .sort("timestamp", -1)
+        .skip(skip)
+        .limit(limit)
+    )
+
+    # ----- Build The Response -----
+
+    records = []
+    for doc in documents:
+        records.append({
+            "prediction_id": str(doc["_id"]),
+            "species_label": doc.get("species_label"),
+            "scientific_name": doc.get("scientific_name"),
+            "confidence": doc.get("confidence"),
+            # The model's top 5 guesses, so the Predict page can redraw its bars
+            "top_5_predictions": doc.get("top_5_predictions", []),
+            "timestamp": doc.get("timestamp"),
+            # Old predictions made before photos were saved have no photo
+            "has_photo": bool(doc.get("photo_id"))
+        })
+
+    return {
+        "total": total,
+        "count": len(records),
+        "records": records
+    }
 
 # /birds/random returns N randomly selected birds for use in slideshows
 @app.get("/birds/random")

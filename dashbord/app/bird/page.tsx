@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import TableauEmbed from "@/conmponents/TableauEmbed";
 import Link from "next/link";
 import { authHeaders, useCurrentUser } from "@/lib/auth";
+import RecordsPicker, { PredictionRecord } from "@/conmponents/recordspicker";
 
 // Not used right now. Kept so it is easy to bring back later for guest mode.
 const DEFAULT_BIRD = "EUROPEAN TURTLE DOVE";
@@ -219,6 +220,9 @@ function BirdPageInner() {
     // True after a guest clicks "Last Prediction", to show the "please sign in first" message
     const [showSignInMessage, setShowSignInMessage] = useState(false);
 
+    // True while the "My Records" popup is open
+    const [showRecords, setShowRecords] = useState(false);
+
 
     // Which page of prey items to show (10 at a time); resets when bird changes
     // True once we know which bird to show, so the Tableau charts only load once, for the right bird
@@ -370,8 +374,28 @@ function BirdPageInner() {
         setPreyPage(0);
     }
 
+    // Opens the "My Records" popup. Guests get the "please sign in first" message instead.
+    function handleOpenRecords() {
+        if (!user) {
+            setShowSignInMessage(true);
+            return;
+        }
+        setShowRecords(true);
+    }
+
+    // Shows the bird from the record the user picked, then closes the popup
+    function handlePickRecord(record: PredictionRecord) {
+        setSearchQuery(record.species_label);
+        setSelectedBird(record.species_label);
+        setPreyPage(0);
+        setShowRecords(false);
+    }
+
     return (
         <main className="flex-1 min-w-0 bg-[#f8f9f9] p-6 flex flex-col gap-5">
+
+            {/* "My Records" popup (only shows while showRecords is true) */}
+            <RecordsPicker open={showRecords} onClose={() => setShowRecords(false)} onPick={handlePickRecord} />
 
             {/* ── Search card ──────────────────────────────────────────────────── */}
             <div className="bg-white border border-[#e3e6e8] rounded-lg p-5 shadow-sm" style={{ borderTop: "3px solid #ffbc88" }}>
@@ -406,6 +430,13 @@ function BirdPageInner() {
                         className={`rounded-lg border border-[#d6d9dc] bg-white px-5 py-2.5 text-base font-semibold text-[#232629] hover:bg-[#f1f2f3] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${!user ? "opacity-50" : ""}`}
                     >
                         Last Prediction
+                    </button>
+                    {/* My Records: faded for guests (clicking shows the sign-in message) */}
+                    <button
+                        onClick={handleOpenRecords}
+                        className={`rounded-lg border border-[#d6d9dc] bg-white px-5 py-2.5 text-base font-semibold text-[#232629] hover:bg-[#f1f2f3] transition-colors whitespace-nowrap ${!user ? "opacity-50" : ""}`}
+                    >
+                        My Records
                     </button>
                 </div>
                 {/* Message for guests who try to use their past predictions */}

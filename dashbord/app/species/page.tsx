@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import TableauEmbed from "@/conmponents/TableauEmbed";
 import Link from "next/link";
 import { authHeaders, useCurrentUser } from "@/lib/auth";
+import RecordsPicker, { PredictionRecord } from "@/conmponents/recordspicker";
 
 // Converts ALL-CAPS species labels to Title Case for display
 function toTitleCase(str: string): string {
@@ -79,6 +80,12 @@ export default function SpeciesPage() {
 
     // True after a guest clicks "Use recent predictions", to show the "please sign in first" message
     const [showSignInMessage, setShowSignInMessage] = useState(false);
+
+    // True while the "My Records" popup is open
+    const [showRecords, setShowRecords] = useState(false);
+
+    // Message shown when a picked record can't be added (all 6 slots full)
+    const [recordsMessage, setRecordsMessage] = useState<string | null>(null);
 
     // In-memory cache so switching back to a previously viewed bird is instant
     const birdDataCache = useRef<Map<string, any>>(new Map());
@@ -219,9 +226,49 @@ export default function SpeciesPage() {
         setSlotInputs(nextInputs);
     }
 
+    // Opens the "My Records" popup. Guests get the "please sign in first" message instead.
+    function handleOpenRecords() {
+        if (!user) {
+            setShowSignInMessage(true);
+            return;
+        }
+        setRecordsMessage(null);
+        setShowRecords(true);
+    }
+
+    // Puts the picked record's bird in the first empty slot, then closes the popup
+    function handlePickRecord(record: PredictionRecord) {
+        const label = record.species_label;
+        setShowRecords(false);
+
+        // Already being compared: nothing to add
+        if (slots.includes(label)) {
+            setRecordsMessage(`${toTitleCase(label)} is already in the comparison.`);
+            return;
+        }
+
+        // Find the first empty slot; if all 6 are full, ask the user to clear one
+        const emptyIndex = slots.findIndex(s => s === null);
+        if (emptyIndex === -1) {
+            setRecordsMessage("All 6 slots are full. Clear one first, then pick again.");
+            return;
+        }
+
+        const nextSlots = [...slots];
+        const nextInputs = [...slotInputs];
+        nextSlots[emptyIndex] = label;
+        nextInputs[emptyIndex] = label;
+        setSlots(nextSlots);
+        setSlotInputs(nextInputs);
+        setRecordsMessage(null);
+    }
+
     return (
         // Two-panel layout: flex-1 main content + fixed 300px right aside for slot selectors
         <main className="flex-1 min-w-0 flex items-stretch bg-[#f8f9f9]">
+
+            {/* "My Records" popup (only shows while showRecords is true) */}
+            <RecordsPicker open={showRecords} onClose={() => setShowRecords(false)} onPick={handlePickRecord} />
 
             {/* ── Left main: tab bar + content ─────────────────────────────────── */}
             <div className="flex-1 min-w-0 flex flex-col">
@@ -647,6 +694,17 @@ export default function SpeciesPage() {
                 >
                     {user ? `Use recent predictions (${recentBirds.length})` : "Use recent predictions"}
                 </button>
+                {/* Opens the "My Records" popup; faded for guests (clicking shows the sign-in message) */}
+                <button
+                    onClick={handleOpenRecords}
+                    className={`w-full rounded-lg border border-[#d6d9dc] bg-white px-3 py-2 text-sm font-semibold text-[#232629] hover:bg-[#f1f2f3] transition-colors ${!user ? "opacity-40" : ""}`}
+                >
+                    Pick from my records
+                </button>
+                {/* Message when a picked record can't be added */}
+                {recordsMessage && (
+                    <p className="text-sm text-[#6a737c]">{recordsMessage}</p>
+                )}
                 {/* Message for guests who try to use their past predictions */}
                 {showSignInMessage && !user && (
                     <p className="text-sm text-red-600 font-medium">
