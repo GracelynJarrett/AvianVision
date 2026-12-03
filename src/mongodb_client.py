@@ -22,21 +22,36 @@ from dotenv import load_dotenv
 from pymongo import MongoClient
 import gridfs
 
+# The one shared connection to MongoDB Atlas. It starts empty and is made
+# the first time a getter needs it, then reused by every getter after that.
+_client = None
+
+
+def get_client():
+    """Returns the shared MongoDB Atlas connection, making it the first time.
+    Connecting to Atlas is slow, so the whole API reuses one connection
+    instead of opening a new one on every request."""
+
+    global _client
+
+    # Only connect once: the first call makes the connection, later calls reuse it.
+    if _client is None:
+        # Load the .env file so the MongoDB connection string is available.
+        load_dotenv()
+
+        # Connect to MongoDB Atlas using the connection string.
+        _client = MongoClient(os.getenv("MONGODB_URI"))
+
+    return _client
+
 def get_species_info_collection():
     """Connects to MongoDB Atlas and returns the species_info collection.
     This collection holds one document per bird species with all enrichment
     data: taxonomy, conservation status, diet, aggregated migration summary,
     and Wikipedia content."""
 
-    # Load the .env file so the MongoDB connection string is available.
-    load_dotenv()
-
-    # Read the connection string from the environment.
-    # This string contains the username, password, and cluster address — never hardcoded here.
-    uri = os.getenv("MONGODB_URI")
-
-    # Connect to MongoDB Atlas using the connection string.
-    client = MongoClient(uri)
+        # Reuse the one shared connection to MongoDB Atlas (much faster than a new one).
+    client = get_client()
 
     # Navigate to the avianvision database, then to the species_info collection.
     # Database and collection names are case-sensitive in MongoDB.
@@ -51,15 +66,8 @@ def get_species_observations_collection():
     there can be hundreds of records per species, each with a lat/lon, country,
     and date."""
 
-    # Load the .env file so the MongoDB connection string is available.
-    load_dotenv()
-
-    # Read the connection string from the environment.
-    uri = os.getenv("MONGODB_URI")
-
-    # Connect to MongoDB Atlas using the connection string.
-    client = MongoClient(uri)
-
+        # Reuse the one shared connection to MongoDB Atlas (much faster than a new one).
+    client = get_client()
     # Navigate to the avianvision database, then to the species_observations collection.
     collection = client["avianvision"]["species_observations"]
 
@@ -71,14 +79,8 @@ def get_predictions_collection():
     This collection holds one document per photo the model has classified:
     the predicted species, its confidence, the top 5 guesses, and when it was made."""
 
-    # Load the .env file so the MongoDB connection string is available.
-    load_dotenv()
-
-    # Read the connection string from the environment.
-    uri = os.getenv("MONGODB_URI")
-
-    # Connect to MongoDB Atlas using the connection string.
-    client = MongoClient(uri)
+       # Reuse the one shared connection to MongoDB Atlas (much faster than a new one).
+    client = get_client()
 
     # Navigate to the avianvision database, then to the predictions collection.
     collection = client["avianvision"]["predictions"]
@@ -92,14 +94,8 @@ def get_users_collection():
     the hashed password and its salt, and when the account was made.
     The real password is never saved here."""
 
-    # Load the .env file so the MongoDB connection string is available.
-    load_dotenv()
-
-    # Read the connection string from the environment.
-    uri = os.getenv("MONGODB_URI")
-
-    # Connect to MongoDB Atlas using the connection string.
-    client = MongoClient(uri)
+        # Reuse the one shared connection to MongoDB Atlas (much faster than a new one).
+    client = get_client()
 
     # Navigate to the avianvision database, then to the users collection.
     # MongoDB creates this collection on its own the first time a user is saved.
@@ -114,14 +110,8 @@ def get_sessions_collection():
     and when it was made (so old sign-ins can expire).
     Signing out deletes that one document; the user's account is not touched."""
 
-    # Load the .env file so the MongoDB connection string is available.
-    load_dotenv()
-
-    # Read the connection string from the environment.
-    uri = os.getenv("MONGODB_URI")
-
-    # Connect to MongoDB Atlas using the connection string.
-    client = MongoClient(uri)
+    # Reuse the one shared connection to MongoDB Atlas (much faster than a new one).
+    client = get_client()
 
     # Navigate to the avianvision database, then to the sessions collection.
     # MongoDB creates this collection on its own the first time someone signs in.
@@ -157,14 +147,8 @@ def get_photos_bucket():
     photos.files (one document per photo, with its metadata) and
     photos.chunks (the photo's bytes, split into pieces)."""
 
-    # Load the .env file so the MongoDB connection string is available.
-    load_dotenv()
-
-    # Read the connection string from the environment.
-    uri = os.getenv("MONGODB_URI")
-
-    # Connect to MongoDB Atlas using the connection string.
-    client = MongoClient(uri)
+        # Reuse the one shared connection to MongoDB Atlas (much faster than a new one).
+    client = get_client()
 
     # Use the avianvision database, with "photos" as the name of the file storage.
     bucket = gridfs.GridFS(client["avianvision"], collection="photos")
