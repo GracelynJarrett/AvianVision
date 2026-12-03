@@ -1019,16 +1019,30 @@ def get_my_predictions(
         "species_label": {"$nin": [None, "UNKNOWN"]}
     }
 
-    # Total number of records, so the dashboard knows whether to show "Show more"
-    total = collection.count_documents(query)
+       # One record per bird: MongoDB sorts this user's predictions newest first,
+    # keeps only the newest prediction of each species, then cuts out one page.
+    # "$facet" gets the page and the total number of birds in one trip.
+    pipeline = [
+        {"$match": query},
+        {"$sort": {"timestamp": -1}},
+        # Group by bird; "$first" = the newest prediction of that bird (because of the sort above)
+        {"$group": {"_id": "$species_label", "newest": {"$first": "$$ROOT"}}},
+        # Put each newest prediction back as a normal document
+        {"$replaceRoot": {"newRoot": "$newest"}},
+        # Grouping loses the order, so sort newest first again
+        {"$sort": {"timestamp": -1}},
+        {"$facet": {
+            "page": [{"$skip": skip}, {"$limit": limit}],
+            "count": [{"$count": "total"}]
+        }}
+    ]
+    result = list(collection.aggregate(pipeline))[0]
 
-    # Newest first, then skip and limit to get just this page
-    documents = (
-        collection.find(query)
-        .sort("timestamp", -1)
-        .skip(skip)
-        .limit(limit)
-    )
+    # Number of different birds, so the dashboard knows whether to show "Show more"
+    total = result["count"][0]["total"] if result["count"] else 0
+
+    # Just this page of birds
+    documents = result["page"]
 
     # ----- Build The Response -----
 
