@@ -395,7 +395,13 @@ function BirdPageInner() {
         <main className="flex-1 min-w-0 bg-[#f8f9f9] p-6 flex flex-col gap-5">
 
             {/* "My Records" popup (only shows while showRecords is true) */}
-            <RecordsPicker open={showRecords} onClose={() => setShowRecords(false)} onPick={handlePickRecord} />
+            <RecordsPicker
+                open={showRecords}
+                onClose={() => setShowRecords(false)}
+                onPick={handlePickRecord}
+                // The bird already on the page can't be picked again
+                pickedLabels={selectedBird ? [selectedBird] : []}
+            />
 
             {/* ── Search card ──────────────────────────────────────────────────── */}
             <div className="bg-white border border-[#e3e6e8] rounded-lg p-5 shadow-sm" style={{ borderTop: "3px solid #ffbc88" }}>

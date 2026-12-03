@@ -268,7 +268,13 @@ export default function SpeciesPage() {
         <main className="flex-1 min-w-0 flex items-stretch bg-[#f8f9f9]">
 
             {/* "My Records" popup (only shows while showRecords is true) */}
-            <RecordsPicker open={showRecords} onClose={() => setShowRecords(false)} onPick={handlePickRecord} />
+            <RecordsPicker
+                open={showRecords}
+                onClose={() => setShowRecords(false)}
+                onPick={handlePickRecord}
+                // Birds already in a slot can't be picked again (empty slots are skipped)
+                pickedLabels={slots.filter((s): s is string => s !== null)}
+            />
 
             {/* ── Left main: tab bar + content ─────────────────────────────────── */}
             <div className="flex-1 min-w-0 flex flex-col">

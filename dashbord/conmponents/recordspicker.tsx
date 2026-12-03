@@ -90,10 +90,13 @@ export default function RecordsPicker({
     open,
     onClose,
     onPick,
+    pickedLabels = [],
 }: {
     open: boolean;
     onClose: () => void;
     onPick: (record: PredictionRecord) => void;
+    // Birds the page already has (species labels). Their cards can't be clicked.
+    pickedLabels?: string[];
 }) {
     // Records loaded so far, and how many the user has in total
     const [records, setRecords] = useState<PredictionRecord[]>([]);
@@ -186,26 +189,41 @@ export default function RecordsPicker({
 
                     {records.length > 0 && (
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                            {records.map(record => (
-                                <button
-                                    key={record.prediction_id}
-                                    onClick={() => onPick(record)}
-                                    className="text-left bg-white border border-[#e3e6e8] rounded-lg overflow-hidden hover:border-[#ffbc88] hover:shadow-md transition-all"
-                                >
-                                    <div className="w-full aspect-square bg-[#f1f2f3]">
-                                        <RecordPhoto record={record} />
-                                    </div>
-                                    <div className="p-2.5">
-                                        <p className="text-sm font-semibold text-[#232629] leading-tight">
-                                            {toTitleCase(record.species_label)}
-                                        </p>
-                                        <p className="text-xs text-[#9199a1] mt-0.5">
-                                            {formatDate(record.timestamp)}
-                                            {record.confidence != null && ` · ${(record.confidence * 100).toFixed(0)}%`}
-                                        </p>
-                                    </div>
-                                </button>
-                            ))}
+                            {records.map(record => {
+                                // True if the page already has this bird
+                                const alreadyPicked = pickedLabels.includes(record.species_label);
+                                return (
+                                    <button
+                                        key={record.prediction_id}
+                                        onClick={() => onPick(record)}
+                                        disabled={alreadyPicked}
+                                        title={alreadyPicked ? "This bird is already picked" : undefined}
+                                        className={`text-left bg-white border border-[#e3e6e8] rounded-lg overflow-hidden transition-all ${alreadyPicked
+                                            ? "opacity-40 cursor-not-allowed"
+                                            : "hover:border-[#ffbc88] hover:shadow-md"
+                                            }`}
+                                    >
+                                        <div className="w-full aspect-square bg-[#f1f2f3]">
+                                            <RecordPhoto record={record} />
+                                        </div>
+                                        <div className="p-2.5">
+                                            <p className="text-sm font-semibold text-[#232629] leading-tight">
+                                                {toTitleCase(record.species_label)}
+                                            </p>
+                                            <p className="text-xs text-[#9199a1] mt-0.5">
+                                                {alreadyPicked ? (
+                                                    "Already picked"
+                                                ) : (
+                                                    <>
+                                                        {formatDate(record.timestamp)}
+                                                        {record.confidence != null && ` · ${(record.confidence * 100).toFixed(0)}%`}
+                                                    </>
+                                                )}
+                                            </p>
+                                        </div>
+                                    </button>
+                                );
+                            })}
                         </div>
                     )}
 
