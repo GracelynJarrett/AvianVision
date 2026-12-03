@@ -1397,17 +1397,18 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 **Day Goal:** Add the last 6 prediton to species, start working on the seting and the report page. 
 
-**What Was Done:** 
+**What Was Done:** Added the 6 preditions to species, fix other small mistakes on the logoin pages
 
-**Challenges:** 
+**Challenges:** no challenges for today
 
-**Blockers:**
+**Blockers:** no blockers
 
 **Summary:**
+    Today I fininsh added the last 6 predition to species and I fixed up other small errores. I also spent most of my time preparing to my pratics presination. 
 
 
 **Time:**
-    - Total:
+    - Total: 3 hours 30 minuts
 ---
 ## [Day of Week] 
 
