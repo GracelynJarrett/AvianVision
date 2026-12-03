@@ -69,6 +69,11 @@ export default function SignInPage() {
         setBirthDay("");
     }
 
+    // Every time the page opens, start with empty boxes
+    useEffect(() => {
+        clearForms();
+    }, []);
+
     // Switches between the two forms, clears old error messages and empties the boxes
     function switchMode(next: "signin" | "signup") {
         setMode(next);
@@ -86,6 +91,8 @@ export default function SignInPage() {
             setErrors(problems);
             return;
         }
+        // Signed in: empty the boxes so nothing is left behind, then go home
+        clearForms();
         router.push("/");
     }
 
