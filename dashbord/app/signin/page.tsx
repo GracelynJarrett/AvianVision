@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { getToken, signIn, signUp } from "@/lib/auth";
+import { signIn, signOut, signUp, useCurrentUser } from "@/lib/auth";
 
 // Month names for the optional birthday picker (index 0 = January)
 const MONTHS = [
@@ -25,8 +25,9 @@ export default function SignInPage() {
     // Which form is showing
     const [mode, setMode] = useState<"signin" | "signup">("signin");
 
-    // True if this tab is already signed in (shows a short message instead of the forms)
-    const [alreadySignedIn, setAlreadySignedIn] = useState(false);
+    // Who is signed in (null = guest). Updates by itself when someone signs in or out.
+    // "checked" is true once the first check with the API has finished.
+    const { user, checked } = useCurrentUser();
 
     // True right after an account is made (shows the congratulations screen)
     const [signedUp, setSignedUp] = useState(false);
@@ -49,11 +50,6 @@ export default function SignInPage() {
     const [confirmPassword, setConfirmPassword] = useState("");
     const [birthMonth, setBirthMonth] = useState("");
     const [birthDay, setBirthDay] = useState("");
-
-    // When the page opens, check whether this tab is already signed in
-    useEffect(() => {
-        setAlreadySignedIn(getToken() !== null);
-    }, []);
 
     // Switches between the two forms and clears old error messages
     // Empties every box on both forms
@@ -137,22 +133,51 @@ export default function SignInPage() {
         setLogin(newUsername);
     }
 
+    // "Sign out" button on the signed-in message: signs out everywhere,
+    // then the page shows an empty Sign in form
+    async function handleSignOut() {
+        setLoading(true);
+        await signOut();
+        setLoading(false);
+        switchMode("signin");
+    }
+
     return (
         <main className="flex-1 min-w-0 flex justify-center items-start bg-[#f8f9f9] p-6">
             <div
                 className="w-full max-w-[440px] bg-white border border-[#e3e6e8] rounded-lg p-6 shadow-sm mt-6"
                 style={{ borderTop: "3px solid #ffbc88" }}
             >
-                {alreadySignedIn ? (
-                    // ----- Already signed in -----
-                    <div className="flex flex-col gap-3">
+                {!checked ? (
+                    // ----- Still asking the API who is signed in -----
+                    <p className="text-base text-[#9199a1]">Loading…</p>
+                ) : user ? (
+                    // ----- Already signed in: message plus Sign out -----
+                    <div className="flex flex-col items-center text-center gap-3 py-2">
+                        {/* Your cockatiel logo from public/logo_head.svg */}
+                        <Image src="/logo_head.svg" alt="AvianVision logo" width={72} height={72} className="h-[72px] w-[72px]" unoptimized />
                         <h1 className="text-xl font-bold text-[#232629]">You're signed in</h1>
                         <p className="text-base text-[#6a737c]">
-                            You can sign out from the button at the top of the page.
+                            Signed in as <span className="font-semibold text-[#232629]">{user.username}</span>.
                         </p>
-                        <Link href="/" className="text-base font-semibold text-blue-600 hover:underline">
-                            Go to the home page →
-                        </Link>
+                        {/* The two choices: sign out, or go to the home page */}
+                        <div className="flex flex-col sm:flex-row gap-3 w-full mt-2">
+                            <button
+                                type="button"
+                                onClick={handleSignOut}
+                                disabled={loading}
+                                className="flex-1 px-4 py-2 bg-[#ffbc88] text-[#232629] font-semibold text-base rounded hover:bg-[#ff9f5a] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                {loading ? "Please wait…" : "Sign out"}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => router.push("/")}
+                                className="flex-1 px-4 py-2 border border-[#d6d9dc] bg-white text-[#232629] font-semibold text-base rounded hover:bg-[#f1f2f3] transition-colors"
+                            >
+                                Go to home page
+                            </button>
+                        </div>
                     </div>
                 ) : signedUp ? (
                     // ----- Account made: congratulations screen -----

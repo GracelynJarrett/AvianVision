@@ -41,8 +41,8 @@ export function SidebarNav() {
                         >
                             {label}
                         </Link>
-                        {/* Sign in link, right under Home, shown only to guests */}
-                        {href === "/" && checked && !user && (
+                        {/* Sign in link, right under Home. Always shown; says "Account" when signed in */}
+                        {href === "/" && checked && (
                             <Link
                                 href="/signin"
                                 className={`block py-2 pl-6 pr-3 transition-colors ${pathname === "/signin"
