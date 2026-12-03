@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { authHeaders } from "@/lib/auth";
 
 // conmponents/RecordsPicker.tsx
@@ -44,6 +45,9 @@ function formatDate(timestamp: string | null): string {
 function RecordPhoto({ record }: { record: PredictionRecord }) {
     const [src, setSrc] = useState<string | null>(null);
 
+    // True while the photo is still loading (records with no photo never load)
+    const [loading, setLoading] = useState(record.has_photo);
+
     useEffect(() => {
         // Old predictions from before photos were saved have no photo to load
         if (!record.has_photo) return;
@@ -58,7 +62,10 @@ function RecordPhoto({ record }: { record: PredictionRecord }) {
                 url = URL.createObjectURL(blob);
                 setSrc(url);
             })
-            .catch(() => { /* no photo: the placeholder stays */ });
+            .catch(() => {
+                // No photo: the logo stays, but stops pulsing
+                if (!cancelled) setLoading(false);
+            });
 
         // When the card is removed, free the temporary link
         return () => {
@@ -71,7 +78,10 @@ function RecordPhoto({ record }: { record: PredictionRecord }) {
         <img src={src} alt={toTitleCase(record.species_label)} className="w-full h-full object-cover" />
     ) : (
         // Placeholder while loading, or when the record has no photo
-        <div className="w-full h-full flex items-center justify-center text-3xl opacity-30">🐦</div>
+        <div className={`w-full h-full flex items-center justify-center opacity-40 ${loading ? "animate-pulse" : ""}`}>
+            {/* Your cockatiel logo from public/logo_head.svg */}
+            <Image src="/logo_head.svg" alt="" width={56} height={56} className="h-14 w-14" unoptimized />
+        </div>
     );
 }
 
