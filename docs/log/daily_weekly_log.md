@@ -1389,7 +1389,7 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 **Summary:**
     Today I finnish added the account feacher and I created the powerpoint
 
-**Time:**
+    **Time:**
     - Total: 4 hours 30 m
 ---
 
@@ -1407,26 +1407,28 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
     Today I fininsh added the last 6 predition to species and I fixed up other small errores. I also spent most of my time preparing to my pratics presination. 
 
 
-**Time:**
+    **Time:**
     - Total: 3 hours 30 minuts
 ---
-## [Day of Week] 
 
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
 
-**What Was Done:** [What was accomplished — 1 sentence max]
+## Thursday December 3 2026
 
-**Challenges:** [Any challenges faced — 3 words min]
+**Day Goal:** Write down what I what to get done, start working on the list
 
-**Blockers:** [Anything stopping progress — or write "None"]
+**What Was Done:** 
+
+**Challenges:** 
+
+**Blockers:** 
 
 **Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
 
 **Time:**
     - Total:
 ---
+
 ## [Day of Week] 
 
 **Day Goal:** [What needs to be accomplished today — 1 sentence max]
