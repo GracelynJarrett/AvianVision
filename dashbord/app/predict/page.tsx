@@ -92,6 +92,17 @@ function cleanPreyList(list: any[]): string[] {
         });
 }
 
+// Each bird info tab has its own color (color option C).
+// dot = the small circle on the tab, line = the underline when the tab is open,
+// text = the tab's heading color. Each has a light and a dark mode version.
+const TAB_COLORS = {
+    diet: { dot: "bg-[#22a06b] dark:bg-[#3ccf8e]", line: "border-[#22a06b] dark:border-[#3ccf8e]", text: "text-[#22a06b] dark:text-[#3ccf8e]" },
+    taxonomy: { dot: "bg-[#7c5cc4] dark:bg-[#a88be6]", line: "border-[#7c5cc4] dark:border-[#a88be6]", text: "text-[#7c5cc4] dark:text-[#a88be6]" },
+    history: { dot: "bg-[#d9822b] dark:bg-[#f0a35a]", line: "border-[#d9822b] dark:border-[#f0a35a]", text: "text-[#d9822b] dark:text-[#f0a35a]" },
+    plumage: { dot: "bg-[#d6527a] dark:bg-[#ef7fa0]", line: "border-[#d6527a] dark:border-[#ef7fa0]", text: "text-[#d6527a] dark:text-[#ef7fa0]" },
+    migration: { dot: "bg-[#1f8fb3] dark:bg-[#4cbde0]", line: "border-[#1f8fb3] dark:border-[#4cbde0]", text: "text-[#1f8fb3] dark:text-[#4cbde0]" },
+};
+
 // The prediction page — users upload a bird photo and the ML model identifies the species
 export default function PredictPage() {
 
@@ -428,11 +439,13 @@ export default function PredictPage() {
                                     <button
                                         key={tab}
                                         onClick={() => setActiveTab(tab)}
-                                        className={`px-3.5 py-3 text-base border-b-[3px] -mb-px transition-colors font-medium ${activeTab === tab
-                                            ? "border-[#ffbc88] text-[#232629] font-semibold"
+                                        className={`px-3.5 py-3 text-base border-b-[3px] -mb-px transition-colors font-medium flex items-center gap-2 ${activeTab === tab
+                                            ? `${TAB_COLORS[tab].line} text-[#232629] font-semibold`
                                             : "border-transparent text-[#6a737c] hover:text-[#232629]"
                                             }`}
                                     >
+                                        {/* Small colored dot so each tab has its own color */}
+                                        <span className={`w-2 h-2 rounded-full ${TAB_COLORS[tab].dot}`} />
                                         {tab === "diet" && "Diet"}
                                         {tab === "taxonomy" && "Family & Taxonomy"}
                                         {tab === "history" && "History"}

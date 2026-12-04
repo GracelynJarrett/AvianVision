@@ -1416,17 +1416,18 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 **Day Goal:** Write down what I what to get done, start working on the list
 
-**What Was Done:** 
+**What Was Done:** I chreated a list of stuff I need to do, I fix my powerpoint, and my login page
 
-**Challenges:** 
+**Challenges:** no challenges
 
-**Blockers:** 
+**Blockers:** no blockers
 
 **Summary:**
+    Today I made a list of things I would like to get done before next wednsday. I also completed fixing up my powerpoint, and my loging page. 
 
 
 **Time:**
-    - Total:
+    - Total: 4 hours
 ---
 
 ## [Day of Week] 
