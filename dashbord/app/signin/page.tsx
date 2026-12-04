@@ -246,30 +246,32 @@ export default function SignInPage() {
                         ) : (
                             // ----- Create-account form -----
                             <form onSubmit={handleSignUp} className="flex flex-col gap-4">
+                                {/* Explains the red stars on the labels */}
+                                <p className="text-sm text-[#6a737c]"><RequiredStar /> Required</p>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className={LABEL_CLASS} htmlFor="first">First name</label>
+                                        <label className={LABEL_CLASS} htmlFor="first">First name <RequiredStar /></label>
                                         <input id="first" className={INPUT_CLASS} value={firstName}
                                             onChange={e => setFirstName(e.target.value)} autoComplete="given-name" required />
                                     </div>
                                     <div>
-                                        <label className={LABEL_CLASS} htmlFor="last">Last name</label>
+                                        <label className={LABEL_CLASS} htmlFor="last">Last name <RequiredStar /></label>
                                         <input id="last" className={INPUT_CLASS} value={lastName}
                                             onChange={e => setLastName(e.target.value)} autoComplete="family-name" required />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className={LABEL_CLASS} htmlFor="username">Username</label>
+                                    <label className={LABEL_CLASS} htmlFor="username">Username <RequiredStar /></label>
                                     <input id="username" className={INPUT_CLASS} value={username}
                                         onChange={e => setUsername(e.target.value)} autoComplete="username" required />
                                 </div>
                                 <div>
-                                    <label className={LABEL_CLASS} htmlFor="email">Email</label>
+                                    <label className={LABEL_CLASS} htmlFor="email">Email <RequiredStar /></label>
                                     <input id="email" type="email" className={INPUT_CLASS} value={email}
                                         onChange={e => setEmail(e.target.value)} autoComplete="email" required />
                                 </div>
                                 <div>
-                                    <label className={LABEL_CLASS} htmlFor="new-password">Password</label>
+                                    <label className={LABEL_CLASS} htmlFor="new-password">Password <RequiredStar /></label>
                                     <input id="new-password" type="password" className={INPUT_CLASS} value={password}
                                         onChange={e => setPassword(e.target.value)} autoComplete="new-password" required />
                                     {/* Password rules, so people know them before they get an error */}
@@ -278,7 +280,7 @@ export default function SignInPage() {
                                     </p>
                                 </div>
                                 <div>
-                                    <label className={LABEL_CLASS} htmlFor="confirm-password">Confirm password</label>
+                                    <label className={LABEL_CLASS} htmlFor="confirm-password">Confirm password <RequiredStar /></label>
                                     <input id="confirm-password" type="password" className={INPUT_CLASS} value={confirmPassword}
                                         onChange={e => setConfirmPassword(e.target.value)} autoComplete="new-password" required />
                                 </div>
@@ -333,4 +335,9 @@ function SubmitButton({ loading, label }: { loading: boolean; label: string }) {
             {loading ? "Please wait…" : label}
         </button>
     );
+}
+
+// The red * shown after a required field's label on the create-account form
+function RequiredStar() {
+    return <span className="text-red-600 ml-0.5" aria-hidden="true">*</span>;
 }
