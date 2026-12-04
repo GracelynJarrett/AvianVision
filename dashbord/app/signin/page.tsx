@@ -143,9 +143,11 @@ export default function SignInPage() {
     }
 
     return (
-        <main className="flex-1 min-w-0 flex justify-center items-start bg-[#f8f9f9] p-6">
+        <main className="relative overflow-hidden flex-1 min-w-0 flex justify-center items-start p-6 bg-linear-to-b from-[#dff1ff] via-[#fdf2d8] to-[#ffd9b8] dark:from-[#0f1626] dark:via-[#1f2440] dark:to-[#a5582f]">
+            {/* Sky, clouds, birds and hills behind the card */}
+            <SkyBackground />
             <div
-                className="w-full max-w-[440px] bg-white border border-[#e3e6e8] rounded-lg p-6 shadow-sm mt-6"
+                className="relative z-10 w-full max-w-[440px] bg-white border border-[#e3e6e8] rounded-lg p-6 shadow-sm mt-6"
                 style={{ borderTop: "3px solid #ffbc88" }}
             >
                 {!checked ? (
@@ -340,4 +342,54 @@ function SubmitButton({ loading, label }: { loading: boolean; label: string }) {
 // The red * shown after a required field's label on the create-account form
 function RequiredStar() {
     return <span className="text-red-600 ml-0.5" aria-hidden="true">*</span>;
+}
+
+// Where each flying bird sits in the sky: [x, y, size]
+const SKY_BIRDS = [[90, 220, 2], [150, 250, 1.4], [820, 90, 2.2], [880, 120, 1.5], [760, 260, 1.2], [240, 330, 1.1]];
+
+// Where each star sits in the night sky: [x, y]
+const SKY_STARS = [[60, 40], [130, 70], [300, 30], [380, 90], [450, 50], [560, 25], [620, 80], [700, 40],
+[950, 60], [980, 180], [40, 150], [330, 170], [600, 150], [910, 250], [520, 110], [260, 120]];
+
+// The sign-in page background: clouds, flying birds and warm hills.
+// Light mode is a day sky; dark mode turns it into an evening sky.
+function SkyBackground() {
+    return (
+        <svg
+            className="absolute inset-0 w-full h-full pointer-events-none"
+            viewBox="0 0 1000 560"
+            preserveAspectRatio="xMidYMax slice"
+            aria-hidden="true"
+        >
+            {/* Clouds (almost invisible at night) */}
+            <g className="fill-white opacity-80 dark:opacity-5">
+                <ellipse cx="160" cy="110" rx="90" ry="26" />
+                <ellipse cx="220" cy="95" rx="60" ry="24" />
+                <ellipse cx="820" cy="150" rx="100" ry="28" />
+                <ellipse cx="760" cy="135" rx="55" ry="22" />
+            </g>
+
+            {/* Stars and moon: hidden in light mode, shown in dark mode */}
+            <g className="hidden dark:inline">
+                {SKY_STARS.map(([x, y], i) => (
+                    <circle key={i} cx={x} cy={y} r={i % 3 ? 1.6 : 2.4} fill="#ffffff" opacity={i % 2 ? 0.5 : 0.85} />
+                ))}
+                <circle cx="640" cy="170" r="24" fill="#fdf6d8" opacity="0.9" />
+            </g>
+
+            {/* Flying birds: blue in the day, soft peach at night */}
+            <g className="fill-[#2d6fa9] opacity-55 dark:fill-[#ffd9b8] dark:opacity-50">
+                {SKY_BIRDS.map(([x, y, size], i) => (
+                    <path key={i} transform={`translate(${x} ${y}) scale(${size})`}
+                        d="M0 0 Q6 -6 12 0 Q18 -6 24 0 Q18 -3 12 2 Q6 -3 0 0Z" />
+                ))}
+            </g>
+
+            {/* Two rolling hills along the bottom */}
+            <path className="fill-[#ffbc88] opacity-55 dark:fill-[#3b2a2a] dark:opacity-100"
+                d="M0 470 Q250 400 500 450 T1000 430 V560 H0Z" />
+            <path className="fill-[#ff9f5a] opacity-45 dark:fill-[#22191c] dark:opacity-100"
+                d="M0 510 Q300 460 600 505 T1000 490 V560 H0Z" />
+        </svg>
+    );
 }
