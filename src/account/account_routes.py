@@ -36,6 +36,17 @@ MIN_PASSWORD_LENGTH = 8
 # Special characters a password can use to meet the "1 special character" rule.
 SPECIAL_CHARACTERS = "#$%^&!@?<>+*"
 
+# ---------------------------------------------------------------------------
+# Name and username rules
+# ---------------------------------------------------------------------------
+
+# First and last names: letters, with single spaces, hyphens or apostrophes
+# between them (Mary-Jane, O'Brien, Van Der Berg). Both ' and ’ count, because
+# phones often type the curly one.
+NAME_PATTERN = r"[A-Za-z]+([ '’-][A-Za-z]+)*"
+
+# Usernames: letters, numbers and underscores only (bird_bro24). No spaces or symbols.
+USERNAME_PATTERN = r"[A-Za-z0-9_]+"
 
 # ---------------------------------------------------------------------------
 # Password helpers
@@ -163,20 +174,29 @@ def check_sign_up_details(details):
     problems = []
 
     # Username: needed, and no "@" so sign-in can tell it apart from an email.
-    if not details.username.strip():
+    username = details.username.strip()
+    if not username:
         problems.append("Username is required.")
-    elif "@" in details.username:
-        problems.append("Username cannot contain @.")
+    elif not re.fullmatch(USERNAME_PATTERN, username):
+        problems.append("Username can only use letters, numbers and _ (no spaces or symbols).")
 
     # Email: needed, and must look like an email (something@something.something).
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", details.email.strip()):
         problems.append("Please enter a valid email address.")
 
     # First and last name: both needed.
-    if not details.first_name.strip():
+       # First and last name: both needed, and must follow NAME_PATTERN.
+    name_rule = "can only use letters, spaces, hyphens (-) and apostrophes (')."
+    first_name = details.first_name.strip()
+    if not first_name:
         problems.append("First name is required.")
-    if not details.last_name.strip():
+    elif not re.fullmatch(NAME_PATTERN, first_name):
+        problems.append(f"First name {name_rule}")
+    last_name = details.last_name.strip()
+    if not last_name:
         problems.append("Last name is required.")
+    elif not re.fullmatch(NAME_PATTERN, last_name):
+        problems.append(f"Last name {name_rule}")
 
     # Password: must meet the rules from check_password_rules().
     problems.extend(check_password_rules(details.password))
