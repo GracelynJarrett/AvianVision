@@ -212,23 +212,18 @@ export default function SignInPage() {
                     </div>
                 ) : (
                     <>
-                        {/* ----- Tabs: Sign in / Create account ----- */}
-                        <div className="flex border-b border-[#e3e6e8] mb-5">
-                            {(["signin", "signup"] as const).map(tab => (
-                                <button
-                                    key={tab}
-                                    type="button"
-                                    onClick={() => switchMode(tab)}
-                                    className={`px-4 py-2.5 text-base border-b-[3px] -mb-px transition-colors ${mode === tab
-                                        ? "border-[#ffbc88] text-[#232629] font-semibold"
-                                        : "border-transparent text-[#6a737c] hover:text-[#232629]"
-                                        }`}
-                                >
-                                    {tab === "signin" ? "Sign in" : "Create account"}
-                                </button>
-                            ))}
+                        {/* ----- Card header: logo, title and a short line under it ----- */}
+                        <div className="flex items-center gap-3 mb-5">
+                            <Image src="/logo_head.svg" alt="AvianVision logo" width={56} height={56} className="h-[56px] w-[56px]" unoptimized />
+                            <div>
+                                <h1 className="text-xl font-bold text-[#232629]">
+                                    {mode === "signin" ? "Sign in" : "Create account"}
+                                </h1>
+                                <p className="text-sm text-[#6a737c]">
+                                    {mode === "signin" ? "Welcome back, birder." : "Start saving your bird records."}
+                                </p>
+                            </div>
                         </div>
-
                         {mode === "signin" ? (
                             // ----- Sign-in form -----
                             <form onSubmit={handleSignIn} className="flex flex-col gap-4">
@@ -244,6 +239,13 @@ export default function SignInPage() {
                                 </div>
                                 <ErrorList errors={errors} />
                                 <SubmitButton loading={loading} label="Sign in" />
+                                {/* Switches to the create-account form */}
+                                <p className="text-sm text-[#6a737c]">
+                                    New here?{" "}
+                                    <button type="button" onClick={() => switchMode("signup")} className="font-semibold text-blue-600 hover:underline">
+                                        Create an account
+                                    </button>
+                                </p>
                             </form>
                         ) : (
                             // ----- Create-account form -----
@@ -305,6 +307,13 @@ export default function SignInPage() {
 
                                 <ErrorList errors={errors} />
                                 <SubmitButton loading={loading} label="Create account" />
+                                {/* Switches back to the sign-in form */}
+                                <p className="text-sm text-[#6a737c]">
+                                    Already have an account?{" "}
+                                    <button type="button" onClick={() => switchMode("signin")} className="font-semibold text-blue-600 hover:underline">
+                                        Sign in
+                                    </button>
+                                </p>
                             </form>
                         )}
                     </>
