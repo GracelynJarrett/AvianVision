@@ -18,12 +18,19 @@ const INPUT_CLASS =
 // Shared Tailwind classes for every field label on this page
 const LABEL_CLASS = "block text-sm font-semibold text-[#232629] mb-1";
 
+// Same name rule as the API: letters, with single spaces, hyphens or apostrophes between them
+const NAME_RULE = /^[A-Za-z]+([ '’-][A-Za-z]+)*$/;
+
 // The sign-in page: one card that switches between "Sign in" and "Create account"
 export default function SignInPage() {
     const router = useRouter();
 
     // Which form is showing
     const [mode, setMode] = useState<"signin" | "signup">("signin");
+
+
+    // Which create-account step is showing: 1 = About you, 2 = Your account
+    const [step, setStep] = useState<1 | 2>(1);
 
     // Who is signed in (null = guest). Updates by itself when someone signs in or out.
     // "checked" is true once the first check with the API has finished.
@@ -73,6 +80,7 @@ export default function SignInPage() {
     // Switches between the two forms, clears old error messages and empties the boxes
     function switchMode(next: "signin" | "signup") {
         setMode(next);
+        setStep(1);
         setErrors([]);
         clearForms();
     }
@@ -95,6 +103,22 @@ export default function SignInPage() {
     // Sends the create-account form; on success the user is signed in and goes home
     async function handleSignUp(e: React.FormEvent) {
         e.preventDefault();
+
+        // Step 1 (About you): check the names, then move on to step 2.
+        // The browser already checked that the required boxes are filled in and the email looks right.
+        if (step === 1) {
+            const problems: string[] = [];
+            const nameRule = "can only use letters, spaces, hyphens (-) and apostrophes (').";
+            if (!NAME_RULE.test(firstName.trim())) problems.push(`First name ${nameRule}`);
+            if (!NAME_RULE.test(lastName.trim())) problems.push(`Last name ${nameRule}`);
+            if (problems.length > 0) {
+                setErrors(problems);
+                return;
+            }
+            setErrors([]);
+            setStep(2);
+            return;
+        }
 
         // Browser-side check: both password boxes must match (the API checks the rest)
         if (password !== confirmPassword) {
@@ -220,10 +244,19 @@ export default function SignInPage() {
                                     {mode === "signin" ? "Sign in" : "Create account"}
                                 </h1>
                                 <p className="text-sm text-[#6a737c]">
-                                    {mode === "signin" ? "Welcome back, birder." : "Start saving your bird records."}
+                                    {mode === "signin"
+                                        ? "Welcome back, birder."
+                                        : `Step ${step} of 2: ${step === 1 ? "About you" : "Your account"}`}
                                 </p>
                             </div>
                         </div>
+                        {/* Progress bar for the 2 create-account steps */}
+                        {mode === "signup" && (
+                            <div className="flex gap-1.5 mb-5 -mt-2">
+                                <span className="flex-1 h-1.5 rounded bg-[#ffbc88]" />
+                                <span className={`flex-1 h-1.5 rounded ${step === 2 ? "bg-[#ffbc88]" : "bg-[#e3e6e8]"}`} />
+                            </div>
+                        )}
                         {mode === "signin" ? (
                             // ----- Sign-in form -----
                             <form onSubmit={handleSignIn} className="flex flex-col gap-4">
@@ -248,72 +281,98 @@ export default function SignInPage() {
                                 </p>
                             </form>
                         ) : (
-                            // ----- Create-account form -----
+                            // ----- Create-account form (2 steps) -----
                             <form onSubmit={handleSignUp} className="flex flex-col gap-4">
                                 {/* Explains the red stars on the labels */}
                                 <p className="text-sm text-[#6a737c]"><RequiredStar /> Required</p>
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label className={LABEL_CLASS} htmlFor="first">First name <RequiredStar /></label>
-                                        <input id="first" className={INPUT_CLASS} value={firstName}
-                                            onChange={e => setFirstName(e.target.value)} autoComplete="given-name" required />
-                                    </div>
-                                    <div>
-                                        <label className={LABEL_CLASS} htmlFor="last">Last name <RequiredStar /></label>
-                                        <input id="last" className={INPUT_CLASS} value={lastName}
-                                            onChange={e => setLastName(e.target.value)} autoComplete="family-name" required />
-                                    </div>
-                                </div>
-                                <div>
-                                    <label className={LABEL_CLASS} htmlFor="username">Username <RequiredStar /></label>
-                                    <input id="username" className={INPUT_CLASS} value={username}
-                                        onChange={e => setUsername(e.target.value)} autoComplete="username" required />
-                                </div>
-                                <div>
-                                    <label className={LABEL_CLASS} htmlFor="email">Email <RequiredStar /></label>
-                                    <input id="email" type="email" className={INPUT_CLASS} value={email}
-                                        onChange={e => setEmail(e.target.value)} autoComplete="email" required />
-                                </div>
-                                <div>
-                                    <label className={LABEL_CLASS} htmlFor="new-password">Password <RequiredStar /></label>
-                                    <input id="new-password" type="password" className={INPUT_CLASS} value={password}
-                                        onChange={e => setPassword(e.target.value)} autoComplete="new-password" required />
-                                    {/* Password rules, so people know them before they get an error */}
-                                    <p className="text-sm text-[#9199a1] mt-1">
-                                        At least 8 characters, with 1 lowercase letter, 1 number and 1 special character (# $ % ^ &amp; * ! @).
-                                    </p>
-                                </div>
-                                <div>
-                                    <label className={LABEL_CLASS} htmlFor="confirm-password">Confirm password <RequiredStar /></label>
-                                    <input id="confirm-password" type="password" className={INPUT_CLASS} value={confirmPassword}
-                                        onChange={e => setConfirmPassword(e.target.value)} autoComplete="new-password" required />
-                                </div>
 
-                                {/* Optional birthday: month and day only, no year */}
-                                <div>
-                                    <span className={LABEL_CLASS}>Birthday (optional)</span>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <select className={INPUT_CLASS} value={birthMonth}
-                                            onChange={e => setBirthMonth(e.target.value)} aria-label="Birth month">
-                                            <option value="">Month</option>
-                                            {MONTHS.map((name, i) => (
-                                                <option key={name} value={i + 1}>{name}</option>
-                                            ))}
-                                        </select>
-                                        <input type="number" min={1} max={31} placeholder="Day" className={INPUT_CLASS}
-                                            value={birthDay} onChange={e => setBirthDay(e.target.value)} aria-label="Birth day" />
-                                    </div>
-                                </div>
+                                {step === 1 ? (
+                                    // ----- Step 1: About you (names, email, birthday) -----
+                                    <>
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <div>
+                                                <label className={LABEL_CLASS} htmlFor="first">First name <RequiredStar /></label>
+                                                <input id="first" className={INPUT_CLASS} value={firstName}
+                                                    onChange={e => setFirstName(e.target.value)} autoComplete="given-name" required />
+                                            </div>
+                                            <div>
+                                                <label className={LABEL_CLASS} htmlFor="last">Last name <RequiredStar /></label>
+                                                <input id="last" className={INPUT_CLASS} value={lastName}
+                                                    onChange={e => setLastName(e.target.value)} autoComplete="family-name" required />
+                                            </div>
+                                        </div>
+                                        {/* Name rules, so people know them before they get an error */}
+                                        <p className="text-sm text-[#9199a1] -mt-2">
+                                            Names can use letters, spaces, hyphens (-) and apostrophes (').
+                                        </p>
+                                        <div>
+                                            <label className={LABEL_CLASS} htmlFor="email">Email <RequiredStar /></label>
+                                            <input id="email" type="email" className={INPUT_CLASS} value={email}
+                                                onChange={e => setEmail(e.target.value)} autoComplete="email" required />
+                                        </div>
+
+                                        {/* Optional birthday: month and day only, no year */}
+                                        <div>
+                                            <span className={LABEL_CLASS}>Birthday (optional)</span>
+                                            <div className="grid grid-cols-2 gap-3">
+                                                <select className={INPUT_CLASS} value={birthMonth}
+                                                    onChange={e => setBirthMonth(e.target.value)} aria-label="Birth month">
+                                                    <option value="">Month</option>
+                                                    {MONTHS.map((name, i) => (
+                                                        <option key={name} value={i + 1}>{name}</option>
+                                                    ))}
+                                                </select>
+                                                <input type="number" min={1} max={31} placeholder="Day" className={INPUT_CLASS}
+                                                    value={birthDay} onChange={e => setBirthDay(e.target.value)} aria-label="Birth day" />
+                                            </div>
+                                        </div>
+                                    </>
+                                ) : (
+                                    // ----- Step 2: Your account (username and password) -----
+                                    <>
+                                        <div>
+                                            <label className={LABEL_CLASS} htmlFor="username">Username <RequiredStar /></label>
+                                            <input id="username" className={INPUT_CLASS} value={username}
+                                                onChange={e => setUsername(e.target.value)} autoComplete="username" required />
+                                            {/* Username rules */}
+                                            <p className="text-sm text-[#9199a1] mt-1">
+                                                Letters, numbers and _ only (no spaces or symbols).
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <label className={LABEL_CLASS} htmlFor="new-password">Password <RequiredStar /></label>
+                                            <input id="new-password" type="password" className={INPUT_CLASS} value={password}
+                                                onChange={e => setPassword(e.target.value)} autoComplete="new-password" required />
+                                            {/* Password rules, so people know them before they get an error */}
+                                            <p className="text-sm text-[#9199a1] mt-1">
+                                                At least 8 characters, with 1 lowercase letter, 1 number and 1 special character (# $ % ^ &amp; * ! @).
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <label className={LABEL_CLASS} htmlFor="confirm-password">Confirm password <RequiredStar /></label>
+                                            <input id="confirm-password" type="password" className={INPUT_CLASS} value={confirmPassword}
+                                                onChange={e => setConfirmPassword(e.target.value)} autoComplete="new-password" required />
+                                        </div>
+                                    </>
+                                )}
 
                                 <ErrorList errors={errors} />
-                                <SubmitButton loading={loading} label="Create account" />
-                                {/* Switches back to the sign-in form */}
-                                <p className="text-sm text-[#6a737c]">
-                                    Already have an account?{" "}
-                                    <button type="button" onClick={() => switchMode("signin")} className="font-semibold text-blue-600 hover:underline">
-                                        Sign in
-                                    </button>
-                                </p>
+
+                                {/* Bottom row: step 1 has "I have an account" + Next, step 2 has Back + Create account */}
+                                <div className="flex items-center justify-between gap-3">
+                                    {step === 1 ? (
+                                        <button type="button" onClick={() => switchMode("signin")}
+                                            className="text-sm font-semibold text-blue-600 hover:underline">
+                                            I have an account
+                                        </button>
+                                    ) : (
+                                        <button type="button" onClick={() => { setErrors([]); setStep(1); }}
+                                            className="px-4 py-2 border border-[#d6d9dc] bg-white text-[#232629] font-semibold text-base rounded hover:bg-[#f1f2f3] transition-colors">
+                                            Back
+                                        </button>
+                                    )}
+                                    <SubmitButton loading={loading} label={step === 1 ? "Next" : "Create account"} />
+                                </div>
                             </form>
                         )}
                     </>
