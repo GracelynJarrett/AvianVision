@@ -188,12 +188,21 @@ export default function PredictPage() {
             data = await res.json();
             // If the API returned a top-level error field, show it and stop
             if (data.error) { setApiError(data.error); setLoading(false); return; }
-            // If the model wasn't confident enough, show an error and stop
+            // If the photo was not accepted, pick which message to show, then stop
             if (!data.prediction?.accepted) {
-                const pct = data.prediction?.confidence != null
-                    ? ` (best guess confidence: ${(data.prediction.confidence * 100).toFixed(1)}%)`
-                    : "";
-                setApiError(`Hmm, we couldn't tell which bird this is${pct}. The model's best guess was too uncertain to trust, so no species was shown. Try another photo where the bird is large, in focus, well lit, and not hidden by branches.`);
+                if (data.prediction?.reason === "not_a_bird") {
+                    // Message 1: the bird gate decided this photo is not a bird
+                    setApiError("Hmm, I don't think that's a bird. Try a photo where a bird is clearly in the picture.");
+                } else {
+                    // Message 2: it passed the bird gate, but the species model is not sure.
+                    // If the API sent a top guess, show its name and confidence.
+                    const top = data.prediction?.top_5_predictions?.[0];
+                    const guess = top
+                        ? ` My best guess is ${toTitleCase(top.species_label)} (${(top.confidence * 100).toFixed(1)}% sure), but take it with a grain of birdseed.`
+                        : " Take any guess with a grain of birdseed.";
+                    // Tips so the user knows how to get a better result
+                    setApiError(`Definitely a bird! I'm just not confident about the species.${guess} For a better result, try a photo where the bird is large in the frame, in focus, well lit, and not hidden by branches or leaves.`);
+                }
                 setLoading(false);
                 return;
             }
