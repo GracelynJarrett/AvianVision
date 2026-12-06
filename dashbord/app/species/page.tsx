@@ -33,6 +33,44 @@ function cleanPreyList(list: any[]): string[] {
         });
 }
 
+// Each of the 6 bird slots on the right has its own color.
+// edge = the colored left edge (the ! makes it win over the dark mode border rule in globals.css), text = the "BIRD n" label color.
+const SLOT_COLORS = [
+    { edge: "border-l-[#7c5cc4] dark:border-l-[#a88be6]!", text: "text-[#7c5cc4] dark:text-[#a88be6]" }, // purple
+    { edge: "border-l-[#22a06b] dark:border-l-[#3ccf8e]!", text: "text-[#22a06b] dark:text-[#3ccf8e]" }, // green
+    { edge: "border-l-[#1f8fb3] dark:border-l-[#4cbde0]!", text: "text-[#1f8fb3] dark:text-[#4cbde0]" }, // blue
+    { edge: "border-l-[#d9822b] dark:border-l-[#f0a35a]!", text: "text-[#d9822b] dark:text-[#f0a35a]" }, // orange
+    { edge: "border-l-[#d6527a] dark:border-l-[#ef7fa0]!", text: "text-[#d6527a] dark:text-[#ef7fa0]" }, // pink
+    { edge: "border-l-[#2a9d8f] dark:border-l-[#3cc1b0]!", text: "text-[#2a9d8f] dark:text-[#3cc1b0]" }, // teal
+];
+
+
+// Soft background colors for groups of birds that share the same Order, Family or Genus.
+// The 1st shared group is purple, the 2nd green, the 3rd blue, then orange and pink (light and dark versions).
+const SHARED_COLORS = [
+    "bg-[#e4dbf6] dark:bg-[#352b52]", // purple
+    "bg-[#d5efe2] dark:bg-[#1d3d2c]", // green
+    "bg-[#d4ebf4] dark:bg-[#1d3d4a]", // blue
+    "bg-[#fae3cc] dark:bg-[#4a3420]", // orange
+    "bg-[#f8dbe4] dark:bg-[#4a2433]", // pink
+];
+
+// Looks at one row's values (for example every bird's Family) and gives each value
+// that 2 or more birds share its own color. A value only one bird has gets no color.
+function getSharedColors(values: (string | undefined)[]): Map<string, string> {
+    // Count how many birds have each value
+    const counts = new Map<string, number>();
+    values.forEach(v => { if (v) counts.set(v, (counts.get(v) ?? 0) + 1); });
+    // Give each shared value the next color, in the order the birds appear
+    const colors = new Map<string, string>();
+    values.forEach(v => {
+        if (v && (counts.get(v) ?? 0) > 1 && !colors.has(v)) {
+            colors.set(v, SHARED_COLORS[colors.size % SHARED_COLORS.length]);
+        }
+    });
+    return colors;
+}
+
 // Not used right now. Kept so it is easy to bring back later for guest mode.
 const DEFAULT_SLOTS: (string | null)[] = [
     "EUROPEAN TURTLE DOVE", "ABBOTTS BOOBY", null, null, null, null,
@@ -44,6 +82,16 @@ const DEFAULT_INPUTS: string[] = [
 // Tab names shown in the main navigation bar
 const TABS = ["Compare", "All Bird Occurrence", "Maps", "Trends & Status", "About"] as const;
 type TabName = typeof TABS[number];
+
+// Each tab has its own color (same palette as the predict page).
+// dot = the small circle on the tab, line = the underline when the tab is open.
+const TAB_COLORS: Record<TabName, { dot: string; line: string }> = {
+    "Compare": { dot: "bg-[#7c5cc4] dark:bg-[#a88be6]", line: "border-[#7c5cc4] dark:border-[#a88be6]" },
+    "All Bird Occurrence": { dot: "bg-[#1f8fb3] dark:bg-[#4cbde0]", line: "border-[#1f8fb3] dark:border-[#4cbde0]" },
+    "Maps": { dot: "bg-[#22a06b] dark:bg-[#3ccf8e]", line: "border-[#22a06b] dark:border-[#3ccf8e]" },
+    "Trends & Status": { dot: "bg-[#d9822b] dark:bg-[#f0a35a]", line: "border-[#d9822b] dark:border-[#f0a35a]" },
+    "About": { dot: "bg-[#d6527a] dark:bg-[#ef7fa0]", line: "border-[#d6527a] dark:border-[#ef7fa0]" },
+};
 
 // The species comparison page — lets users compare up to 6 bird species side by side
 export default function SpeciesPage() {
@@ -290,11 +338,13 @@ export default function SpeciesPage() {
                             <button
                                 key={t}
                                 onClick={() => setTab(t)}
-                                className={`px-3.5 py-3 text-base border-b-[3px] -mb-px transition-colors font-medium whitespace-nowrap ${tab === t
-                                    ? "border-[#ffbc88] text-[#232629] font-semibold"
+                                className={`px-3.5 py-3 text-base border-b-[3px] -mb-px transition-colors font-medium whitespace-nowrap flex items-center gap-2 ${tab === t
+                                    ? `${TAB_COLORS[t].line} text-[#232629] font-semibold`
                                     : "border-transparent text-[#6a737c] hover:text-[#232629]"
                                     }`}
                             >
+                                {/* Small colored dot so each tab has its own color */}
+                                <span className={`w-2 h-2 rounded-full ${TAB_COLORS[t].dot}`} />
                                 {t}
                             </button>
                         ))}
@@ -315,7 +365,7 @@ export default function SpeciesPage() {
                             ) : (
                                 <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
                                     <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                                        <span className="font-semibold text-base text-[#232629]">Side-by-Side Comparison</span>
+                                        <span className="font-semibold text-lg text-[#7c5cc4] dark:text-[#a88be6]">Side-by-Side Comparison</span>
                                     </div>
                                     {/* Horizontal scroll wrapper so narrow screens don't clip the table */}
                                     <div className="overflow-x-auto">
@@ -393,19 +443,16 @@ export default function SpeciesPage() {
 
                                                 {/* Order row — highlight only columns that share their order value with at least one other column */}
                                                 {(() => {
-                                                    const orderFreq = new Map<string, number>();
-                                                    activeSlots.forEach(({ label }) => {
-                                                        const v = birdDataMap[label]?.taxonomy?.order;
-                                                        if (v) orderFreq.set(v, (orderFreq.get(v) ?? 0) + 1);
-                                                    });
+                                                    // Each Order shared by 2 or more birds gets its own color
+                                                    const orderColors = getSharedColors(activeSlots.map(({ label }) => birdDataMap[label]?.taxonomy?.order));
                                                     return (
                                                         <tr className="border-t-2 border-t-[#babfc4] border-b border-[#e3e6e8]">
                                                             <td className="sticky left-0 z-10 bg-white px-4 py-3 font-semibold text-sm text-[#232629]">Order</td>
                                                             {activeSlots.map(({ label, index }) => {
                                                                 const order = birdDataMap[label]?.taxonomy?.order;
-                                                                const isShared = order && (orderFreq.get(order) ?? 0) > 1;
+                                                                const sharedColor = order ? orderColors.get(order) : undefined;
                                                                 return (
-                                                                    <td key={index} className={`px-4 py-3 text-sm text-[#232629] ${isShared ? "bg-[#ffbc88]" : "bg-white"}`}>
+                                                                    <td key={index} className={`px-4 py-3 text-sm text-[#232629] ${sharedColor ?? "bg-white"}`}>
                                                                         {loadingSlots.has(index) ? <div className="h-4 w-20 bg-[#e3e6e8] animate-pulse rounded" /> : (order ?? "—")}
                                                                     </td>
                                                                 );
@@ -416,19 +463,16 @@ export default function SpeciesPage() {
 
                                                 {/* Family row — highlight only columns that share their family value with at least one other column */}
                                                 {(() => {
-                                                    const familyFreq = new Map<string, number>();
-                                                    activeSlots.forEach(({ label }) => {
-                                                        const v = birdDataMap[label]?.taxonomy?.family;
-                                                        if (v) familyFreq.set(v, (familyFreq.get(v) ?? 0) + 1);
-                                                    });
+                                                    // Each Family shared by 2 or more birds gets its own color
+                                                    const familyColors = getSharedColors(activeSlots.map(({ label }) => birdDataMap[label]?.taxonomy?.family));
                                                     return (
                                                         <tr className="border-b border-[#e3e6e8]">
                                                             <td className="sticky left-0 z-10 bg-white px-4 py-3 font-semibold text-sm text-[#232629]">Family</td>
                                                             {activeSlots.map(({ label, index }) => {
                                                                 const family = birdDataMap[label]?.taxonomy?.family;
-                                                                const isShared = family && (familyFreq.get(family) ?? 0) > 1;
+                                                                const sharedColor = family ? familyColors.get(family) : undefined;
                                                                 return (
-                                                                    <td key={index} className={`px-4 py-3 text-sm text-[#232629] ${isShared ? "bg-[#ffbc88]" : "bg-white"}`}>
+                                                                    <td key={index} className={`px-4 py-3 text-sm text-[#232629] ${sharedColor ?? "bg-white"}`}>
                                                                         {loadingSlots.has(index) ? <div className="h-4 w-20 bg-[#e3e6e8] animate-pulse rounded" /> : (family ?? "—")}
                                                                     </td>
                                                                 );
@@ -440,17 +484,20 @@ export default function SpeciesPage() {
                                                 {/* Genus row */}
                                                 <tr>
                                                     <td className="sticky left-0 z-10 bg-[#f8f9f9] px-4 py-3 font-semibold text-sm text-[#232629]">Genus</td>
-                                                    {activeSlots.map(({ label, index }, colIdx) => {
-                                                        const bird = birdDataMap[label];
-                                                        const genus = bird?.taxonomy?.genus;
-                                                        const firstGenus = birdDataMap[activeSlots[0]?.label]?.taxonomy?.genus;
-                                                        const matches = colIdx > 0 && genus && firstGenus && genus === firstGenus;
-                                                        return (
-                                                            <td key={index} className={`px-4 py-3 text-base text-[#6a737c] ${matches ? "bg-[#fdf2d8]" : "bg-[#f8f9f9]"}`}>
-                                                                {loadingSlots.has(index) ? <div className="h-4 w-20 bg-[#e3e6e8] animate-pulse rounded" /> : (genus ?? "—")}
-                                                            </td>
-                                                        );
-                                                    })}
+                                                    {(() => {
+                                                        // Each Genus shared by 2 or more birds gets its own color
+                                                        const genusColors = getSharedColors(activeSlots.map(({ label }) => birdDataMap[label]?.taxonomy?.genus));
+                                                        return activeSlots.map(({ label, index }) => {
+                                                            const bird = birdDataMap[label];
+                                                            const genus = bird?.taxonomy?.genus;
+                                                            const sharedColor = genus ? genusColors.get(genus) : undefined;
+                                                            return (
+                                                                <td key={index} className={`px-4 py-3 text-base text-[#6a737c] ${sharedColor ?? "bg-[#f8f9f9]"}`}>
+                                                                    {loadingSlots.has(index) ? <div className="h-4 w-20 bg-[#e3e6e8] animate-pulse rounded" /> : (genus ?? "—")}
+                                                                </td>
+                                                            );
+                                                        });
+                                                    })()}
                                                 </tr>
 
                                             </tbody>
@@ -463,7 +510,7 @@ export default function SpeciesPage() {
                             {activeSlots.length > 0 && (
                                 <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
                                     <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                                        <span className="font-semibold text-base text-[#232629]">Diet</span>
+                                        <span className="font-semibold text-lg text-[#22a06b] dark:text-[#3ccf8e]">Diet</span>
                                         <span className="ml-2 text-base text-[#9199a1]">Common prey items recorded for each species.</span>
                                     </div>
                                     <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -720,9 +767,10 @@ export default function SpeciesPage() {
 
                 {/* Six search slots */}
                 {slots.map((label, i) => (
-                    <div key={i} className={`relative rounded-lg p-3 border transition-colors ${label ? "border-[#babfc4] bg-white" : "border-dashed border-[#d6d9dc] bg-[#f8f9f9]"
+                    <div key={i} className={`relative rounded-lg p-3 border transition-colors ${label ? `border-[#babfc4] border-l-4 ${SLOT_COLORS[i].edge} bg-white` : "border-dashed border-[#d6d9dc] bg-[#f8f9f9]"
                         }`}>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-[#9199a1] mb-1.5">Bird {i + 1}</p>
+                        {/* Filled slots get a colored left edge and label; empty slots stay gray and dashed */}
+                        <p className={`text-[10px] font-semibold uppercase tracking-widest mb-1.5 ${label ? SLOT_COLORS[i].text : "text-[#9199a1]"}`}>Bird {i + 1}</p>
                         <div className="relative">
                             <input
                                 type="text"
@@ -761,8 +809,9 @@ export default function SpeciesPage() {
                         )}
                     </div>
                 ))}
+
             </aside>
 
-        </main>
+        </main >
     );
 }
