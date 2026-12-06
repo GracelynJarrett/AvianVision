@@ -40,6 +40,15 @@ function cleanPreyList(list: any[]): string[] {
         });
 }
 
+// Each section card has its own color, the same as its tab on the predict page.
+// top = colored top edge, text = title color. The ! makes the edge win over the dark mode border rule in globals.css.
+const SECTION_COLORS = {
+    taxonomy: { top: "border-t-[#7c5cc4] dark:border-t-[#a88be6]!", text: "text-[#7c5cc4] dark:text-[#a88be6]" },
+    diet: { top: "border-t-[#22a06b] dark:border-t-[#3ccf8e]!", text: "text-[#22a06b] dark:text-[#3ccf8e]" },
+    about: { top: "border-t-[#d9822b] dark:border-t-[#f0a35a]!", text: "text-[#d9822b] dark:text-[#f0a35a]" },
+    location: { top: "border-t-[#1f8fb3] dark:border-t-[#4cbde0]!", text: "text-[#1f8fb3] dark:text-[#4cbde0]" },
+};
+
 // A single prey pill — hovering fetches a Wikipedia thumbnail and shows it in a card above the pill
 function PreyPill({ name, filled = false }: { name: string; filled?: boolean }) {
     const [showCard, setShowCard] = useState(false);
@@ -72,8 +81,8 @@ function PreyPill({ name, filled = false }: { name: string; filled?: boolean }) 
         >
             {/* The pill — filled orange for prey types, outlined for specific prey names */}
             <span className={`cursor-pointer rounded-full px-3 py-1 text-sm select-none transition-opacity hover:opacity-80 ${filled
-                ? "bg-[#ffbc88] font-medium text-[#232629]"
-                : "bg-white border border-[#ffbc88] text-[#232629]"
+                ? "bg-[#22a06b] font-medium text-white dark:bg-[#3ccf8e] dark:text-[#10261b]"
+                : "bg-white border border-[#22a06b] dark:border-[#3ccf8e] text-[#232629]"
                 }`}>
                 {name}
             </span>
@@ -153,9 +162,9 @@ function TaxonomySection({ birdData }: { birdData: any }) {
     const expanded = levels.find(l => l.label === expandedLevel) ?? null;
 
     return (
-        <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
+        <div className={`bg-white border border-[#e3e6e8] border-t-4 ${SECTION_COLORS.taxonomy.top} rounded-lg overflow-hidden`}>
             <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                <span className="font-semibold text-base text-[#232629]">Classification</span>
+                <span className={`font-semibold text-lg ${SECTION_COLORS.taxonomy.text}`}>Classification</span>
                 <span className="ml-2 text-base text-[#9199a1]">Click any level to learn more.</span>
             </div>
             <div className="p-5">
@@ -168,7 +177,7 @@ function TaxonomySection({ birdData }: { birdData: any }) {
                                 <button
                                     onClick={() => handleBoxClick(level.label)}
                                     className={`flex flex-col items-center rounded-lg px-4 py-2.5 min-w-[90px] border-2 transition-colors cursor-pointer ${isOpen
-                                        ? "bg-[#fdf2d8] border-[#ffbc88]"
+                                        ? "bg-[#f1ecfa] dark:bg-[#2a2240] border-[#7c5cc4] dark:border-[#a88be6]"
                                         : "bg-[#f8f9f9] border-[#e3e6e8] hover:border-[#babfc4]"
                                         }`}
                                     aria-expanded={isOpen}
@@ -424,7 +433,7 @@ function BirdPageInner() {
                     <button
                         onClick={handleRandom}
                         disabled={birdNames.length === 0}
-                        className="rounded-lg border border-[#d6d9dc] bg-white px-5 py-2.5 text-base font-semibold text-[#232629] hover:bg-[#f1f2f3] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                        className="rounded-lg border border-[#d9822b] bg-[#fdf1e6] px-5 py-2.5 text-base font-semibold text-[#b5651d] hover:bg-[#fae3cc] dark:border-[#f0a35a] dark:bg-[#3a2a1a] dark:text-[#f0a35a] dark:hover:bg-[#4a3420] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                     >
                         Random Bird
                     </button>
@@ -433,14 +442,14 @@ function BirdPageInner() {
                     <button
                         onClick={handleLastPrediction}
                         disabled={!!user && !latestPrediction}
-                        className={`rounded-lg border border-[#d6d9dc] bg-white px-5 py-2.5 text-base font-semibold text-[#232629] hover:bg-[#f1f2f3] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${!user ? "opacity-50" : ""}`}
+                        className={`rounded-lg border border-[#1f8fb3] bg-[#e6f4f9] px-5 py-2.5 text-base font-semibold text-[#17708d] hover:bg-[#cfe9f3] dark:border-[#4cbde0] dark:bg-[#17303a] dark:text-[#4cbde0] dark:hover:bg-[#1d3d4a] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${!user ? "opacity-50" : ""}`}
                     >
                         Last Prediction
                     </button>
                     {/* My Records: faded for guests (clicking shows the sign-in message) */}
                     <button
                         onClick={handleOpenRecords}
-                        className={`rounded-lg border border-[#d6d9dc] bg-white px-5 py-2.5 text-base font-semibold text-[#232629] hover:bg-[#f1f2f3] transition-colors whitespace-nowrap ${!user ? "opacity-50" : ""}`}
+                        className={`rounded-lg border border-[#7c5cc4] bg-[#f1ecfa] px-5 py-2.5 text-base font-semibold text-[#5b3f9e] hover:bg-[#e4dbf6] dark:border-[#a88be6] dark:bg-[#2a2240] dark:text-[#cbb8f2] dark:hover:bg-[#352b52] transition-colors whitespace-nowrap ${!user ? "opacity-50" : ""}`}
                     >
                         My Records
                     </button>
@@ -514,9 +523,9 @@ function BirdPageInner() {
                 const preyTypes = cleanPreyList(birdData.diet?.prey_classes);
                 const hasData = preyNames.length > 0 || preyTypes.length > 0;
                 return (
-                    <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
+                    <div className={`bg-white border border-[#e3e6e8] border-t-4 ${SECTION_COLORS.diet.top} rounded-lg overflow-hidden`}>
                         <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                            <span className="font-semibold text-base text-[#232629]">Diet</span>
+                            <span className={`font-semibold text-lg ${SECTION_COLORS.diet}`}>Diet</span>
                             {hasData && (
                                 <span className="ml-2 text-sm text-[#9199a1]">Hover or click any pill to see an image.</span>
                             )}
@@ -564,9 +573,9 @@ function BirdPageInner() {
 
             {/* ── About this species (Wikipedia) ───────────────────────────────── */}
             {birdData?.wikipedia && (
-                <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
+                <div className={`bg-white border border-[#e3e6e8] border-t-4 ${SECTION_COLORS.about.top} rounded-lg overflow-hidden`}>
                     <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                        <span className="font-semibold text-base text-[#232629]">About this Species</span>
+                        <span className={`font-semibold text-lg ${SECTION_COLORS.about.text}`}>About this Species</span>
                         <span className="ml-2 text-sm text-[#9199a1]">Wikipedia</span>
                     </div>
                     <div className="p-5 flex flex-col gap-5">
@@ -614,9 +623,9 @@ function BirdPageInner() {
 
             {/* ── Location & Sightings ─────────────────────────────────────────── */}
             {birdData?.migration && birdReady && (
-                <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
+                <div className={`bg-white border border-[#e3e6e8] border-t-4 ${SECTION_COLORS.location.top} rounded-lg overflow-hidden`}>
                     <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                        <span className="font-semibold text-base text-[#232629]">Location &amp; Sightings</span>
+                        <span className={`font-semibold text-lg ${SECTION_COLORS.location.text}`}>Location &amp; Sightings</span>
                     </div>
                     <div className="p-5 flex flex-col gap-5">
 
@@ -645,7 +654,7 @@ function BirdPageInner() {
                                                             <span className="text-[#9199a1]">{(c.count ?? 0).toLocaleString()}</span>
                                                         </div>
                                                         <div className="h-2 rounded-full bg-[#e3e6e8]">
-                                                            <div className="h-2 rounded-full bg-[#ffbc88]" style={{ width: `${pct}%` }} />
+                                                            <div className="h-2 rounded-full bg-[#1f8fb3] dark:bg-[#4cbde0]" style={{ width: `${pct}%` }} />
                                                         </div>
                                                     </div>
                                                 );
