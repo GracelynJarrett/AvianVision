@@ -1430,19 +1430,16 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
     - Total: 4 hours
 ---
 
-## [Day of Week] 
+## Saterday December 5, 2026
+**Day Goal:** Finish fixing the dashboard
 
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+**What Was Done:**
 
-**What Was Done:** [What was accomplished — 1 sentence max]
+**Challenges:** 
 
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
+**Blockers:** 
 
 **Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
 **Time:**
     - Total:

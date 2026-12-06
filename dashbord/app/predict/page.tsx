@@ -103,6 +103,22 @@ const TAB_COLORS = {
     migration: { dot: "bg-[#1f8fb3] dark:bg-[#4cbde0]", line: "border-[#1f8fb3] dark:border-[#4cbde0]", text: "text-[#1f8fb3] dark:text-[#4cbde0]" },
 };
 
+// Heading shown at the top of each open tab, in that tab's color
+const TAB_HEADINGS = {
+    diet: "Diet: what this bird eats",
+    taxonomy: "Family & Taxonomy: where this bird fits",
+    history: "History: background on this bird",
+    plumage: "Plumage: what this bird looks like",
+    migration: "Location: where this bird is seen",
+};
+
+// Header row colors for the tables inside the Diet and Taxonomy tabs
+// (background + text, with a dark mode version of each)
+const TABLE_HEAD_COLORS = {
+    diet: "bg-[#e8f6ef] text-[#17603f] dark:bg-[#173326] dark:text-[#a6ebc8]",
+    taxonomy: "bg-[#f1ecfa] text-[#5b3f9e] dark:bg-[#2a2240] dark:text-[#cbb8f2]",
+};
+
 // The prediction page — users upload a bird photo and the ML model identifies the species
 export default function PredictPage() {
 
@@ -320,8 +336,8 @@ export default function PredictPage() {
                 </div>
 
                 {/* File chooser — a styled label that triggers the hidden file input */}
-                <label className="flex flex-col items-center gap-1 p-4 border-2 border-dashed border-[#babfc4] rounded-lg bg-[#f8f9f9] cursor-pointer text-center hover:border-blue-400 hover:bg-blue-50 transition-colors">
-                    <span className="text-base font-semibold text-blue-600">Choose a Photo</span>
+                <label className="flex flex-col items-center gap-1 p-4 border-2 border-dashed border-[#c7b3e6] dark:border-[#5a4a7a] rounded-lg bg-[#f7f3fd] dark:bg-[#221d2c] cursor-pointer text-center hover:border-[#7c5cc4] hover:bg-[#efe8fb] dark:hover:border-[#a88be6] dark:hover:bg-[#2a2240] transition-colors">
+                    <span className="text-base font-semibold text-[#6d4bb8] dark:text-[#b9a2f0]">Choose a Photo</span>
                     <span className="text-sm text-[#9199a1]">{file ? file.name : "JPG, PNG or WEBP"}</span>
                     <input
                         ref={fileInputRef}
@@ -417,7 +433,8 @@ export default function PredictPage() {
                                             </span>
                                             <div className="flex-1 h-1.5 bg-[#e3e6e8] rounded-full overflow-hidden">
                                                 <div
-                                                    className={`h-full rounded-full ${i === 0 ? "bg-green-500" : "bg-blue-300"}`}
+                                                    // Top guess uses the Diet green, the other 4 use soft indigo (light and dark versions)
+                                                    className={`h-full rounded-full ${i === 0 ? "bg-[#22a06b] dark:bg-[#3ccf8e]" : "bg-[#a5b4fc] dark:bg-[#7c87d9]"}`}
                                                     style={{ width: `${Math.max(item.confidence * 100, 1)}%` }}
                                                 />
                                             </div>
@@ -457,7 +474,10 @@ export default function PredictPage() {
 
                             {/* Tab content */}
                             <div className="p-5">
-
+                                {/* Colored heading for the open tab */}
+                                <p className={`font-bold text-lg mb-4 ${TAB_COLORS[activeTab].text}`}>
+                                    {TAB_HEADINGS[activeTab]}
+                                </p>
                                 {/* Diet tab — prey items as a table */}
                                 {activeTab === "diet" && (() => {
                                     const bird = result.bird;
@@ -471,9 +491,10 @@ export default function PredictPage() {
                                             <div className="overflow-x-auto rounded-lg border border-[#e3e6e8]">
                                                 <table className="w-full text-base border-collapse">
                                                     <thead>
-                                                        <tr className="bg-[#f8f9f9]">
-                                                            <th className="px-4 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8]">Prey Common Name</th>
-                                                            <th className="px-4 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8]">Prey Class</th>
+                                                        {/* Green header row to match the Diet tab */}
+                                                        <tr className={TABLE_HEAD_COLORS.diet}>
+                                                            <th className="px-4 py-3 text-left font-semibold border-b border-[#e3e6e8]">Prey Common Name</th>
+                                                            <th className="px-4 py-3 text-left font-semibold border-b border-[#e3e6e8]">Prey Class</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -531,9 +552,10 @@ export default function PredictPage() {
                                             <div className="overflow-x-auto rounded-lg border border-[#e3e6e8]">
                                                 <table className="w-full text-base border-collapse">
                                                     <thead>
-                                                        <tr className="bg-[#f8f9f9]">
-                                                            <th className="px-4 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8] w-1/3">Rank</th>
-                                                            <th className="px-4 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8]">Name</th>
+                                                        {/* Purple header row to match the Family & Taxonomy tab */}
+                                                        <tr className={TABLE_HEAD_COLORS.taxonomy}>
+                                                            <th className="px-4 py-3 text-left font-semibold border-b border-[#e3e6e8] w-1/3">Rank</th>
+                                                            <th className="px-4 py-3 text-left font-semibold border-b border-[#e3e6e8]">Name</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -695,10 +717,12 @@ export default function PredictPage() {
                     </div>
                 )}
 
-                {/* What's next — always visible action cards */}
+                {/* What's next — always visible action cards.
+                    Each card has its own colored left edge and title (light and dark versions).
+                    The ! makes the edge color win over the dark mode border rule in globals.css. */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="bg-white border border-[#e3e6e8] rounded-lg p-4 flex flex-col gap-1.5 hover:border-blue-300 hover:shadow-md transition-all">
-                        <span className="font-semibold text-base text-blue-600">Try Another Photo →</span>
+                    <div className="bg-white border border-[#e3e6e8] border-l-4 border-l-[#d9822b] dark:border-l-[#f0a35a]! rounded-lg p-4 flex flex-col gap-1.5 hover:shadow-md transition-all">
+                        <span className="font-semibold text-base text-[#d9822b] dark:text-[#f0a35a]">Try Another Photo →</span>
                         <span className="text-base leading-relaxed text-[#6a737c]">Upload a different image and see if the model can identify another species.</span>
                         <button
                             onClick={() => { handleClear(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
@@ -707,12 +731,12 @@ export default function PredictPage() {
                             Upload a New Photo
                         </button>
                     </div>
-                    <Link href="/bird" className="bg-white border border-[#e3e6e8] rounded-lg p-4 flex flex-col gap-1.5 hover:border-blue-300 hover:shadow-md transition-all">
-                        <span className="font-semibold text-base text-blue-600">Explore a Species →</span>
+                    <Link href="/bird" className="bg-white border border-[#e3e6e8] border-l-4 border-l-[#1f8fb3] dark:border-l-[#4cbde0]! rounded-lg p-4 flex flex-col gap-1.5 hover:shadow-md transition-all">
+                        <span className="font-semibold text-base text-[#1f8fb3] dark:text-[#4cbde0]">Explore a Species →</span>
                         <span className="text-base leading-relaxed text-[#6a737c]">Browse the list of all 525 species and dive into their full profile.</span>
                     </Link>
-                    <Link href="/species" className="bg-white border border-[#e3e6e8] rounded-lg p-4 flex flex-col gap-1.5 hover:border-blue-300 hover:shadow-md transition-all">
-                        <span className="font-semibold text-base text-blue-600">Compare Species →</span>
+                    <Link href="/species" className="bg-white border border-[#e3e6e8] border-l-4 border-l-[#7c5cc4] dark:border-l-[#a88be6]! rounded-lg p-4 flex flex-col gap-1.5 hover:shadow-md transition-all">
+                        <span className="font-semibold text-base text-[#7c5cc4] dark:text-[#a88be6]">Compare Species →</span>
                         <span className="text-base leading-relaxed text-[#6a737c]">Select up to 6 birds and compare their taxonomy, diet, and migration side by side.</span>
                     </Link>
                 </div>
