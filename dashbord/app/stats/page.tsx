@@ -32,6 +32,27 @@ const STAGES = [
     { id: 5, label: "Final Evaluation" },
 ] as const;
 
+// Each stage tab has its own color (same palette as the other pages).
+// dot = the small circle on the tab, line = the underline when the tab is open.
+const STAGE_COLORS: Record<number, { dot: string; line: string }> = {
+    1: { dot: "bg-[#1f8fb3] dark:bg-[#4cbde0]", line: "border-[#1f8fb3] dark:border-[#4cbde0]" }, // Dataset, blue
+    2: { dot: "bg-[#7c5cc4] dark:bg-[#a88be6]", line: "border-[#7c5cc4] dark:border-[#a88be6]" }, // Architecture, purple
+    3: { dot: "bg-[#d6527a] dark:bg-[#ef7fa0]", line: "border-[#d6527a] dark:border-[#ef7fa0]" }, // Data Augmentation, pink
+    4: { dot: "bg-[#d9822b] dark:bg-[#f0a35a]", line: "border-[#d9822b] dark:border-[#f0a35a]" }, // Hyperparameter Tuning, orange
+    5: { dot: "bg-[#22a06b] dark:bg-[#3ccf8e]", line: "border-[#22a06b] dark:border-[#3ccf8e]" }, // Final Evaluation, green
+};
+
+// Colors used inside each stage, matching that stage's tab color.
+// text = section title color, head = table header row tint, best = the highlighted "Best" row tint.
+// Each has a light and a dark mode version.
+const STAGE_STYLE: Record<number, { text: string; head: string; best: string }> = {
+    1: { text: "text-[#1f8fb3] dark:text-[#4cbde0]", head: "bg-[#e6f4f9] dark:bg-[#17303a]", best: "bg-[#cfe9f3] dark:bg-[#1d3d4a]" }, // blue
+    2: { text: "text-[#7c5cc4] dark:text-[#a88be6]", head: "bg-[#f1ecfa] dark:bg-[#2a2240]", best: "bg-[#e4dbf6] dark:bg-[#352b52]" }, // purple
+    3: { text: "text-[#d6527a] dark:text-[#ef7fa0]", head: "bg-[#fceef2] dark:bg-[#3a1f29]", best: "bg-[#f8dbe4] dark:bg-[#4a2433]" }, // pink
+    4: { text: "text-[#d9822b] dark:text-[#f0a35a]", head: "bg-[#fdf1e6] dark:bg-[#3a2a1a]", best: "bg-[#fae3cc] dark:bg-[#4a3420]" }, // orange
+    5: { text: "text-[#22a06b] dark:text-[#3ccf8e]", head: "bg-[#e8f6ef] dark:bg-[#173326]", best: "bg-[#d5efe2] dark:bg-[#1d3d2c]" }, // green
+};
+
 // The two models the toggle at the top can switch between.
 // Bird Gate is listed first because the gate runs before the species classifier in AvianVision.
 const MODELS = [
@@ -125,13 +146,14 @@ export default function StatsPage() {
                     <div className="flex flex-wrap gap-4">
                         {/* Three primary test metric cards */}
                         {[
-                            { label: "Test Accuracy", value: fmtPct(bestTest?.accuracy) },
-                            { label: "Test F1 Score", value: fmtPct(bestTest?.f1_score) },
-                            { label: "Test Loss", value: fmtLoss(bestTest?.loss) },
-                        ].map(({ label, value }) => (
-                            <div key={label} className="bg-white/10 rounded-lg px-6 py-4 text-center min-w-[140px]">
+                            // color = the number's color, edge = the card's colored top edge
+                            { label: "Test Accuracy", value: fmtPct(bestTest?.accuracy), color: "text-[#3ccf8e]", edge: "border-t-[#3ccf8e]" },
+                            { label: "Test F1 Score", value: fmtPct(bestTest?.f1_score), color: "text-[#a88be6]", edge: "border-t-[#a88be6]" },
+                            { label: "Test Loss", value: fmtLoss(bestTest?.loss), color: "text-[#f0a35a]", edge: "border-t-[#f0a35a]" },
+                        ].map(({ label, value, color, edge }) => (
+                            <div key={label} className={`bg-white/10 rounded-lg px-6 py-4 text-center min-w-[140px] border-t-4 ${edge}`}>
                                 <p className="text-sm text-[#9199a1] mb-1">{label}</p>
-                                <p className="text-3xl font-bold text-white">{value}</p>
+                                <p className={`text-3xl font-bold ${color}`}>{value}</p>
                             </div>
                         ))}
 
@@ -144,7 +166,7 @@ export default function StatsPage() {
                         ].map(({ label, value }) => (
                             <div key={label} className="bg-white/10 rounded-lg px-4 py-3 text-center min-w-[110px]">
                                 <p className="text-sm text-[#9199a1] mb-1">{label}</p>
-                                <p className="text-xl font-bold text-white">{value}</p>
+                                <p className="text-xl font-bold text-[#4cbde0]">{value}</p>
                             </div>
                         ))}
                     </div>
@@ -157,11 +179,13 @@ export default function StatsPage() {
                     <button
                         key={s.id}
                         onClick={() => setStage(s.id)}
-                        className={`px-3.5 py-3 text-base border-b-[3px] -mb-px transition-colors font-medium whitespace-nowrap ${stage === s.id
-                            ? "border-[#ffbc88] text-[#232629] font-semibold"
+                        className={`px-3.5 py-3 text-base border-b-[3px] -mb-px transition-colors font-medium whitespace-nowrap flex items-center gap-2 ${stage === s.id
+                            ? `${STAGE_COLORS[s.id].line} text-[#232629] font-semibold`
                             : "border-transparent text-[#6a737c] hover:text-[#232629]"
                             }`}
                     >
+                        {/* Small colored dot so each stage has its own color */}
+                        <span className={`w-2 h-2 rounded-full ${STAGE_COLORS[s.id].dot}`} />
                         {s.id}. {s.label}
                     </button>
                 ))}
@@ -175,7 +199,7 @@ export default function StatsPage() {
                     <>
                         {/* Overview text */}
                         <div className="bg-white border border-[#e3e6e8] rounded-lg p-5 shadow-sm">
-                            <h2 className="text-base font-bold text-[#232629] mb-2">Dataset Overview</h2>
+                            <h2 className={`text-lg font-bold mb-2 ${STAGE_STYLE[stage].text}`}>Dataset Overview</h2>
                             <p className="text-base text-[#6a737c] leading-relaxed">
                                 The AvianVision model was trained on a publicly available bird image dataset from HuggingFace.
                                 Each species has a dedicated set of validation and test images that were never shown to the
@@ -221,7 +245,7 @@ export default function StatsPage() {
                     <>
                         {/* Overview text */}
                         <div className="bg-white border border-[#e3e6e8] rounded-lg p-5 shadow-sm">
-                            <h2 className="text-base font-bold text-[#232629] mb-2">Dataset Overview</h2>
+                            <h2 className={`text-lg font-bold mb-2 ${STAGE_STYLE[stage].text}`}>Dataset Overview</h2>
                             <p className="text-base text-[#6a737c] leading-relaxed">
                                 The bird gate runs before the species classifier and decides if a photo shows a bird at all.
                                 It was trained on bird and not-bird photos from five public datasets. The data was split by source:
@@ -250,12 +274,12 @@ export default function StatsPage() {
                         {/* Where each split's photos came from */}
                         <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden shadow-sm">
                             <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                                <span className="font-semibold text-base text-[#232629]">Data Sources</span>
+                                <span className={`font-semibold text-lg ${STAGE_STYLE[stage].text}`}>Data Sources</span>
                             </div>
                             <div className="overflow-x-auto">
                                 <table className="w-full text-base border-collapse">
                                     <thead>
-                                        <tr className="bg-[#f8f9f9]">
+                                        <tr className={STAGE_STYLE[stage].head}>
                                             <th className="px-5 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8] w-44">Split</th>
                                             <th className="px-5 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8]">Birds</th>
                                             <th className="px-5 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8]">Not Birds</th>
@@ -351,7 +375,7 @@ export default function StatsPage() {
                 {stage === 3 && (
                     <>
                         <div className="bg-white border border-[#e3e6e8] rounded-lg p-5 shadow-sm">
-                            <h2 className="text-base font-bold text-[#232629] mb-2">Data Augmentation</h2>
+                            <h2 className={`text-lg font-bold mb-2 ${STAGE_STYLE[stage].text}`}>Data Augmentation</h2>
                             <p className="text-base text-[#6a737c] leading-relaxed">
                                 Data augmentation artificially expands the training dataset by applying random transformations
                                 to each image. This teaches the model to be more flexible and reduces the chance of it
@@ -363,12 +387,12 @@ export default function StatsPage() {
                         {!loading && !error && statsData?.defintions?.aggregations?.length > 0 && (
                             <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden shadow-sm">
                                 <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                                    <span className="font-semibold text-base text-[#232629]">Techniques Used</span>
+                                    <span className={`font-semibold text-lg ${STAGE_STYLE[stage].text}`}>Techniques Used</span>
                                 </div>
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-base border-collapse">
                                         <thead>
-                                            <tr className="bg-[#f8f9f9]">
+                                            <tr className={STAGE_STYLE[stage].head}>
                                                 <th className="px-5 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8] w-44">Technique</th>
                                                 <th className="px-5 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8]">What It Does</th>
                                             </tr>
@@ -396,13 +420,13 @@ export default function StatsPage() {
                             return (
                                 <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden shadow-sm">
                                     <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                                        <span className="font-semibold text-base text-[#232629]">Augmentation Run Results</span>
+                                        <span className={`font-semibold text-lg ${STAGE_STYLE[stage].text}`}>Augmentation Run Results</span>
                                         <span className="ml-2 text-sm text-[#9199a1]">Sorted best-first by validation accuracy.</span>
                                     </div>
                                     <div className="overflow-x-auto">
                                         <table className="w-full text-base border-collapse">
                                             <thead>
-                                                <tr className="bg-[#f8f9f9]">
+                                                <tr className={STAGE_STYLE[stage].head}>
                                                     <th className="px-5 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8]">Run Name</th>
                                                     <th className="px-5 py-3 text-center font-semibold text-[#232629] border-b border-[#e3e6e8]">Val Accuracy</th>
                                                     <th className="px-5 py-3 text-center font-semibold text-[#232629] border-b border-[#e3e6e8]">Val F1</th>
@@ -413,7 +437,7 @@ export default function StatsPage() {
                                             <tbody>
                                                 {/* Top row highlighted in orange to show the best run */}
                                                 {augModels.map((m: any, i: number) => (
-                                                    <tr key={m.run_name} className={i === 0 ? "bg-[#fdf2d8]" : i % 2 === 1 ? "bg-[#f8f9f9]" : "bg-white"}>
+                                                    <tr key={m.run_name} className={i === 0 ? STAGE_STYLE[stage].best : i % 2 === 1 ? "bg-[#f8f9f9]" : "bg-white"}>
                                                         <td className="px-5 py-3 font-mono text-sm text-[#232629] align-middle border-b border-[#e3e6e8]">
                                                             {m.run_name}
                                                             {i === 0 && (
@@ -440,7 +464,7 @@ export default function StatsPage() {
                 {stage === 4 && (
                     <>
                         <div className="bg-white border border-[#e3e6e8] rounded-lg p-5 shadow-sm">
-                            <h2 className="text-base font-bold text-[#232629] mb-2">Hyperparameter Tuning</h2>
+                            <h2 className={`text-lg font-bold mb-2 ${STAGE_STYLE[stage].text}`}>Hyperparameter Tuning</h2>
                             <p className="text-base text-[#6a737c] leading-relaxed">
                                 Hyperparameters are settings that control how the model trains — they are not learned from the
                                 data, they are chosen before training begins. Tuning them means running the model multiple
@@ -452,12 +476,12 @@ export default function StatsPage() {
                         {!loading && !error && statsData?.defintions?.hyperparameters?.length > 0 && (
                             <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden shadow-sm">
                                 <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                                    <span className="font-semibold text-base text-[#232629]">Parameters Tuned</span>
+                                    <span className={`font-semibold text-lg ${STAGE_STYLE[stage].text}`}>Parameters Tuned</span>
                                 </div>
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-base border-collapse">
                                         <thead>
-                                            <tr className="bg-[#f8f9f9]">
+                                            <tr className={STAGE_STYLE[stage].head}>
                                                 <th className="px-5 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8] w-44">Parameter</th>
                                                 <th className="px-5 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8]">What It Controls</th>
                                                 <th className="px-5 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8]">Impact</th>
@@ -486,13 +510,13 @@ export default function StatsPage() {
                             return (
                                 <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden shadow-sm">
                                     <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                                        <span className="font-semibold text-base text-[#232629]">Top Tuning Runs</span>
+                                        <span className={`font-semibold text-lg ${STAGE_STYLE[stage].text}`}>Top Tuning Runs</span>
                                         <span className="ml-2 text-sm text-[#9199a1]">The five best-performing runs ranked by validation accuracy.</span>
                                     </div>
                                     <div className="overflow-x-auto">
                                         <table className="w-full text-base border-collapse">
                                             <thead>
-                                                <tr className="bg-[#f8f9f9]">
+                                                <tr className={STAGE_STYLE[stage].head}>
                                                     <th className="px-5 py-3 text-center font-semibold text-[#232629] border-b border-[#e3e6e8] w-12">Rank</th>
                                                     <th className="px-5 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8]">Run Name</th>
                                                     <th className="px-5 py-3 text-center font-semibold text-[#232629] border-b border-[#e3e6e8]">Val Accuracy</th>
@@ -504,7 +528,7 @@ export default function StatsPage() {
                                             <tbody>
                                                 {/* Best run is highlighted in orange */}
                                                 {htModels.map((m: any, i: number) => (
-                                                    <tr key={m.run_name} className={i === 0 ? "bg-[#fdf2d8]" : i % 2 === 1 ? "bg-[#f8f9f9]" : "bg-white"}>
+                                                    <tr key={m.run_name} className={i === 0 ? STAGE_STYLE[stage].best : i % 2 === 1 ? "bg-[#f8f9f9]" : "bg-white"}>
                                                         <td className="px-5 py-3 text-center font-bold text-[#232629] border-b border-[#e3e6e8]">{i + 1}</td>
                                                         <td className="px-5 py-3 font-mono text-sm text-[#232629] align-middle border-b border-[#e3e6e8]">
                                                             {m.run_name}
@@ -662,13 +686,13 @@ export default function StatsPage() {
                         {!loading && !error && !isGate && statsData?.defintions?.metrics?.length > 0 && (
                             <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden shadow-sm">
                                 <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                                    <span className="font-semibold text-base text-[#232629]">Understanding the Metrics</span>
+                                    <span className={`font-semibold text-lg ${STAGE_STYLE[stage].text}`}>Understanding the Metrics</span>
                                     <span className="ml-2 text-sm text-[#9199a1]">Precision, Recall, and F1 are macro-averaged — each of the 525 species is weighted equally.</span>
                                 </div>
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-base border-collapse">
                                         <thead>
-                                            <tr className="bg-[#f8f9f9]">
+                                            <tr className={STAGE_STYLE[stage].head}>
                                                 <th className="px-5 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8] w-32">Metric</th>
                                                 <th className="px-5 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8]">Description</th>
                                                 <th className="px-5 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8] w-44">Formula</th>
