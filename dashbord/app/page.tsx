@@ -7,7 +7,7 @@ import Link from "next/link";
 // color = the word's color (pink, blue, purple from the predict page palette)
 const projectSections = [
   { title: "Why", description: "Make bird species identification more accessible through artificial intelligence.", color: "text-[#d6527a] dark:text-[#ef7fa0]" },
-  { title: "How", description: "Use a trained AI model to predict bird species from images.", color: "text-[#1f8fb3] dark:text-[#4cbde0]" },
+  { title: "How", description: "A trained AI model looks at a bird photo and names the species.", color: "text-[#1f8fb3] dark:text-[#4cbde0]" },
   { title: "What", description: "Explore bird identification, species information, and project data.", color: "text-[#7c5cc4] dark:text-[#a88be6]" },
 ];
 
@@ -15,10 +15,10 @@ const projectSections = [
 // edge = the colored left edge, text = the title color (same colors as the predict page).
 // The ! makes the edge color win over the dark mode border rule in globals.css.
 const exploreLinks = [
-  { href: "/predict", title: "Prediction", description: "Identify a bird species using an AI-powered image prediction.", edge: "border-l-[#d9822b] dark:border-l-[#f0a35a]!", text: "text-[#d9822b] dark:text-[#f0a35a]" },
+  { href: "/predict", title: "Prediction", description: "Upload a bird photo and the AI names the species.", edge: "border-l-[#d9822b] dark:border-l-[#f0a35a]!", text: "text-[#d9822b] dark:text-[#f0a35a]" },
   { href: "/bird", title: "Bird", description: "Look up information about an individual bird species.", edge: "border-l-[#1f8fb3] dark:border-l-[#4cbde0]!", text: "text-[#1f8fb3] dark:text-[#4cbde0]" },
   { href: "/species", title: "Species", description: "Compare different bird species side by side.", edge: "border-l-[#7c5cc4] dark:border-l-[#a88be6]!", text: "text-[#7c5cc4] dark:text-[#a88be6]" },
-  { href: "/stats", title: "Model Metrics", description: "Explore the performance of the AvianVision AI model.", edge: "border-l-[#22a06b] dark:border-l-[#3ccf8e]!", text: "text-[#22a06b] dark:text-[#3ccf8e]" },
+  { href: "/stats", title: "Model Stats", description: "See how the AI was trained and how well it works.", edge: "border-l-[#22a06b] dark:border-l-[#3ccf8e]!", text: "text-[#22a06b] dark:text-[#3ccf8e]" },
 ];
 
 export default function Home() {
@@ -60,10 +60,10 @@ export default function Home() {
           {[
             // top = the card's colored top edge, text = the label color (same colors as the predict page).
             // The ! makes the edge color win over the dark mode border rule in globals.css.
-            { label: "Dataset", value: speciesCount ?? "—", sub: "Species", top: "border-t-[#22a06b] dark:border-t-[#3ccf8e]!", text: "text-[#22a06b] dark:text-[#3ccf8e]" },
-            { label: "Coverage", value: countryCount ?? "—", sub: "Countries represented", top: "border-t-[#1f8fb3] dark:border-t-[#4cbde0]!", text: "text-[#1f8fb3] dark:text-[#4cbde0]" },
-            { label: "Observations", value: `${yearRange?.min ?? "—"} – ${yearRange?.max ?? "—"}`, sub: "Year range", top: "border-t-[#d9822b] dark:border-t-[#f0a35a]!", text: "text-[#d9822b] dark:text-[#f0a35a]" },
-            { label: "Predictions", value: predictionCount ?? "—", sub: "Total predictions made", top: "border-t-[#7c5cc4] dark:border-t-[#a88be6]!", text: "text-[#7c5cc4] dark:text-[#a88be6]" },
+            { label: "Dataset", value: speciesCount ?? "—", sub: "Bird species the AI knows", top: "border-t-[#22a06b] dark:border-t-[#3ccf8e]!", text: "text-[#22a06b] dark:text-[#3ccf8e]" },
+            { label: "Coverage", value: countryCount ?? "—", sub: "Countries with sightings", top: "border-t-[#1f8fb3] dark:border-t-[#4cbde0]!", text: "text-[#1f8fb3] dark:text-[#4cbde0]" },
+            { label: "Sightings", value: `${yearRange?.min ?? "—"} – ${yearRange?.max ?? "—"}`, sub: "Years of sightings data", top: "border-t-[#d9822b] dark:border-t-[#f0a35a]!", text: "text-[#d9822b] dark:text-[#f0a35a]" },
+            { label: "Predictions", value: predictionCount ?? "—", sub: "Bird photos identified so far", top: "border-t-[#7c5cc4] dark:border-t-[#a88be6]!", text: "text-[#7c5cc4] dark:text-[#a88be6]" },
           ].map(({ label, value, sub, top, text }) => (
             <div key={label} className={`bg-white border border-[#e3e6e8] border-t-[3px] ${top} rounded-lg p-4`}>
               <div className={`text-xs uppercase tracking-widest font-semibold mb-1 ${text}`}>{label}</div>
@@ -80,7 +80,7 @@ export default function Home() {
           <div className="bg-white border border-[#e3e6e8] rounded-lg p-5">
             <div className="flex justify-between items-baseline mb-4">
               <span className="font-semibold text-base text-[#232629]">AI Model Performance</span>
-              <Link href="/stats" className="text-sm font-semibold text-[#22a06b] dark:text-[#3ccf8e] hover:underline">Model metrics →</Link>
+              <Link href="/stats" className="text-sm font-semibold text-[#22a06b] dark:text-[#3ccf8e] hover:underline">Model stats →</Link>
             </div>
             {[
               // Bar colors match the predict page palette: Accuracy green, F1 purple, Loss orange (light and dark versions)
@@ -97,6 +97,8 @@ export default function Home() {
                 <span className="w-16 text-right text-base font-semibold text-[#232629]">{value}</span>
               </div>
             ))}
+            {/* Plain-English explanation of the three numbers above */}
+            <p className="text-sm text-[#9199a1] leading-relaxed mt-1">Accuracy: how often it names the right species. F1: how evenly it does across all 525 species. Loss: how far off its guesses are (lower is better).</p>
           </div>
 
           {/* About the project card — Why / How / What */}
