@@ -1433,108 +1433,52 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 ## Saterday December 5, 2026
 **Day Goal:** Finish fixing the dashboard
 
-**What Was Done:**
+**What Was Done:** Finnish adding the color to the dashboard
 
-**Challenges:** 
+**Challenges:** no challanges
 
-**Blockers:** 
-
-**Summary:**
-
-**Time:**
-    - Total:
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
+**Blockers:** no blockers
 
 **Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+    Today I finnish adding color to dashboard
 
 **Time:**
-    - Total:
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
-**Time:**
-    - Total:
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
-**Time:**
-    - Total:
+    - Total: 3
 ---
 
 
 ## Week [#] Review
 
-**Week Goal:** [The goal of the week — 1 sentence max]
+**Week Goal:** Created hte powerpoin and add the lgo in feacher
 
-**What Was Done:** [What got done — 1 sentence max]
+**What Was Done:** Created the powerpoint, added the logo in feacher, add in color to the dashboard
+**What Was Not Done:** Doc was not cleaned up, the reposatiory was not cleaned up
 
-**What Was Not Done:** [What didn't get done — 3 words min]
+**Challenges:** there was no challenges
 
-**Challenges:** [The week's main challenge — 3 words min]
-
-**Carried Into Next Week:** [What's being added to next week's goals — 3 words min]
+**Carried Into Next Week:** Clean up reposatory and Docs
 
 **Weekly Summary:**
-[Expand on everything above in a short paragraph. Cover what was done, what wasn't done 
-and why, main challenges, any changes to project files or the project plan, and what the 
-carry-over means for next week's goals.]
+    This week I created the my powerpoint and added in the logo in feacher I also added some clolor to my dashboard
 
 ---
 
 
 # Week 12 - Presintation
-**Week Goal:** [The goal of the week — 1 sentence max]
+**Week Goal:** Finnish last minute tuchoses to my capstone, presents
 
 ---
+## Monday December 7 2026
 
-## [Day of Week] 
+**Day Goal:** Finnish fixing the wording on the dashboard
 
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+**What Was Done:** 
 
-**What Was Done:** [What was accomplished — 1 sentence max]
+**Challenges:**
 
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
+**Blockers:** 
 
 **Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
 **Time:**
     - Total:
