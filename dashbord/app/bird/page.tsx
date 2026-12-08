@@ -164,7 +164,7 @@ function TaxonomySection({ birdData }: { birdData: any }) {
     return (
         <div className={`bg-white border border-[#e3e6e8] border-t-4 ${SECTION_COLORS.taxonomy.top} rounded-lg overflow-hidden`}>
             <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                <span className={`font-semibold text-lg ${SECTION_COLORS.taxonomy.text}`}>Classification</span>
+                <span className={`font-semibold text-lg ${SECTION_COLORS.taxonomy.text}`}>Classification (Family Tree)</span>
                 <span className="ml-2 text-base text-[#9199a1]">Click any level to learn more.</span>
             </div>
             <div className="p-5">
@@ -415,7 +415,7 @@ function BirdPageInner() {
             {/* ── Search card ──────────────────────────────────────────────────── */}
             <div className="bg-white border border-[#e3e6e8] rounded-lg p-5 shadow-sm" style={{ borderTop: "3px solid #ffbc88" }}>
                 <h1 className="text-xl font-bold text-[#232629] mb-1">Bird Explorer</h1>
-                <p className="text-base text-[#6a737c] mb-4">Search any of the 525 species in the AvianVision dataset.</p>
+                <p className="text-base text-[#6a737c] mb-4">Search any of the 525 bird species AvianVision knows.</p>
                 <div className="flex gap-3 max-w-xl">
                     <input
                         id="bird-search"
@@ -488,7 +488,8 @@ function BirdPageInner() {
                                 <p className="italic text-base text-[#9199a1] mt-0.5">{birdData.scientific_name}</p>
                             </div>
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-1.5">Conservation Status</p>
+                                <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-0.5">Conservation Status</p>
+                                <p className="text-xs text-[#9199a1] mb-1.5">how at risk this species is, from the IUCN Red List</p>
                                 <span className={`inline-block rounded-full px-3 py-0.5 text-base font-semibold ${getStatusColor(birdData.conservation?.status_label)}`}>
                                     {birdData.conservation?.status_label ?? "Unknown"}
                                 </span>
@@ -496,13 +497,15 @@ function BirdPageInner() {
                             <div className="grid grid-cols-2 gap-3 mt-1">
                                 {birdData.conservation?.population_trend && (
                                     <div className="bg-[#f8f9f9] rounded-lg px-4 py-3">
-                                        <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-1">Population Trend</p>
+                                        <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-0.5">Population Trend</p>
+                                        <p className="text-xs text-[#9199a1] mb-1">is the number of these birds going up, down, or staying the same?</p>
                                         <p className="text-base font-semibold text-[#232629]">{birdData.conservation.population_trend}</p>
                                     </div>
                                 )}
                                 {birdData.conservation?.movement_patterns && (
                                     <div className="bg-[#f8f9f9] rounded-lg px-4 py-3">
-                                        <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-1">Movement</p>
+                                        <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-0.5">Migration</p>
+                                        <p className="text-xs text-[#9199a1] mb-1">does it migrate, or stay in one area all year?</p>
                                         <p className="text-base font-semibold text-[#232629]">{birdData.conservation.movement_patterns}</p>
                                     </div>
                                 )}
@@ -535,7 +538,7 @@ function BirdPageInner() {
                                 <div className="flex flex-col gap-5">
                                     {preyNames.length > 0 && (
                                         <div>
-                                            <p className="text-sm font-semibold uppercase tracking-widest text-[#9199a1] mb-2.5">Prey</p>
+                                            <p className="text-sm font-semibold uppercase tracking-widest text-[#9199a1] mb-2.5">Foods</p>
                                             <div className="flex flex-wrap gap-2">
                                                 {preyNames.slice(preyPage * 10, (preyPage + 1) * 10).map(prey => <PreyPill key={prey} name={prey} />)}
                                             </div>
@@ -558,7 +561,7 @@ function BirdPageInner() {
                                     )}
                                     {preyTypes.length > 0 && (
                                         <div>
-                                            <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-2.5">Prey Type</p>
+                                            <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-2.5">Food Groups</p>
                                             <div className="flex flex-wrap gap-2">{preyTypes.map(cls => <PreyPill key={cls} name={cls} filled />)}</div>
                                         </div>
                                     )}
@@ -666,7 +669,7 @@ function BirdPageInner() {
 
                             {/* Individual Bird Occurrence Tableau embed */}
                             <div>
-                                <p className="text-base font-semibold text-[#232629] mb-2">Individual Bird Occurrence</p>
+                                <p className="text-base font-semibold text-[#232629] mb-2">Sightings Map</p>
                                 <TableauEmbed url={process.env.NEXT_PUBLIC_BIRD_OCCURRENCE!} title="Individual Bird Occurrence" height="400px" speciesFilter={selectedBird} />
                             </div>
                         </div>
@@ -674,11 +677,11 @@ function BirdPageInner() {
                         {/* Monthly Sightings Over Time and Observation Trends side by side */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
-                                <p className="text-base font-semibold text-[#232629] mb-2">Monthly Sightings Over Time</p>
+                                <p className="text-base font-semibold text-[#232629] mb-2">Sightings by Month</p>
                                 <TableauEmbed url={process.env.NEXT_PUBLIC_MONTHLY_SIGHTING_OVERTIME!} title="Monthly Sighting Over Time" height="400px" speciesFilter={selectedBird} />
                             </div>
                             <div>
-                                <p className="text-base font-semibold text-[#232629] mb-2">Observation Trends by Year</p>
+                                <p className="text-base font-semibold text-[#232629] mb-2">Sightings by Year</p>
                                 <TableauEmbed url={process.env.NEXT_PUBLIC_OBSERVATION_BY_YEAR!} title="Observation Trends by Year" height="400px" speciesFilter={selectedBird} />
                             </div>
                         </div>

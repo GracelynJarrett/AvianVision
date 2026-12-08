@@ -316,7 +316,7 @@ export default function PredictPage() {
                 <div>
                     <h1 className="text-xl font-bold text-[#232629]">Identify a Bird</h1>
                     <p className="text-base text-[#6a737c] mt-1.5 leading-relaxed">
-                        Upload a photo and our model will identify the species from 525 possibilities.
+                        Upload a bird photo and the AI will tell you which of 525 species it is.
                     </p>
                 </div>
 
@@ -418,14 +418,15 @@ export default function PredictPage() {
                                 <div className="text-2xl font-bold text-[#232629] leading-tight">
                                     {toTitleCase(result.prediction.species_label)}
                                 </div>
-                                <span className="inline-block mt-2 bg-green-100 border border-green-200 text-green-700 font-semibold text-base px-3 py-0.5 rounded-full">
-                                    {(result.prediction.confidence * 100).toFixed(1)}% confidence
+                                <span className="inline-block mt-2 bg-green-100 border border-green-200 text-green-700 font-semibold text-base px-3 py-0.5 rounded-full" title="how sure the AI is about this match">
+                                    {(result.prediction.confidence * 100).toFixed(1)}% confident
                                 </span>
                             </div>
 
                             {/* Top 5 predictions — name + proportional bar + percentage */}
                             {result.prediction.top_5_predictions?.length > 0 && (
                                 <div className="w-[300px] max-w-full flex flex-col gap-1.5">
+                                    <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-0.5">Top 5 guesses</p>
                                     {result.prediction.top_5_predictions.map((item: any, i: number) => (
                                         <div key={i} className="flex gap-2 items-center text-sm">
                                             <span className={`w-36 ${i === 0 ? "font-semibold text-[#232629]" : "text-[#6a737c]"}`}>
@@ -493,8 +494,8 @@ export default function PredictPage() {
                                                     <thead>
                                                         {/* Green header row to match the Diet tab */}
                                                         <tr className={TABLE_HEAD_COLORS.diet}>
-                                                            <th className="px-4 py-3 text-left font-semibold border-b border-[#e3e6e8]">Prey Common Name</th>
-                                                            <th className="px-4 py-3 text-left font-semibold border-b border-[#e3e6e8]">Prey Class</th>
+                                                            <th className="px-4 py-3 text-left font-semibold border-b border-[#e3e6e8]">Food</th>
+                                                            <th className="px-4 py-3 text-left font-semibold border-b border-[#e3e6e8]">Food Group<span className="block text-xs font-normal text-[#9199a1] mt-0.5">scientific class, like fish or insects</span></th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -554,7 +555,7 @@ export default function PredictPage() {
                                                     <thead>
                                                         {/* Purple header row to match the Family & Taxonomy tab */}
                                                         <tr className={TABLE_HEAD_COLORS.taxonomy}>
-                                                            <th className="px-4 py-3 text-left font-semibold border-b border-[#e3e6e8] w-1/3">Rank</th>
+                                                            <th className="px-4 py-3 text-left font-semibold border-b border-[#e3e6e8] w-1/3">Level</th>
                                                             <th className="px-4 py-3 text-left font-semibold border-b border-[#e3e6e8]">Name</th>
                                                         </tr>
                                                     </thead>
@@ -651,7 +652,8 @@ export default function PredictPage() {
                                             {/* Movement pattern + total sightings cards */}
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                 <div className="bg-[#f8f9f9] rounded-lg px-5 py-4">
-                                                    <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-1">Movement Pattern</p>
+                                                    <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-0.5">Movement Pattern</p>
+                                                    <p className="text-xs text-[#9199a1] mb-1">does it migrate, or stay in one area all year?</p>
                                                     <p className="font-bold text-[#232629] text-lg">{movement ?? "—"}</p>
                                                 </div>
                                                 <div className="bg-[#f8f9f9] rounded-lg px-5 py-4">
@@ -690,16 +692,16 @@ export default function PredictPage() {
                                             )}
                                             {/* Tableau embeds for occurrence and trend data */}
                                             <div>
-                                                <p className="text-base font-semibold text-[#232629] mb-2">Occurrence Map</p>
+                                                <p className="text-base font-semibold text-[#232629] mb-2">Sightings Map</p>
                                                 <TableauEmbed url={process.env.NEXT_PUBLIC_BIRD_OCCURRENCE!} title="Individual Bird Occurrence" height="500px" speciesFilter={result?.prediction?.species_label} />
                                             </div>
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                                 <div>
-                                                    <p className="text-base font-semibold text-[#232629] mb-2">Monthly Sightings Over Time</p>
+                                                    <p className="text-base font-semibold text-[#232629] mb-2">Sightings by Month</p>
                                                     <TableauEmbed url={process.env.NEXT_PUBLIC_MONTHLY_SIGHTING_OVERTIME!} title="Monthly Sighting Over Time" height="400px" speciesFilter={result?.prediction?.species_label} />
                                                 </div>
                                                 <div>
-                                                    <p className="text-base font-semibold text-[#232629] mb-2">Observation Trends by Year</p>
+                                                    <p className="text-base font-semibold text-[#232629] mb-2">Sightings by Year</p>
                                                     <TableauEmbed url={process.env.NEXT_PUBLIC_OBSERVATION_BY_YEAR!} title="Observation Trends by Year" height="400px" speciesFilter={result?.prediction?.species_label} />
                                                 </div>
                                             </div>
@@ -732,7 +734,7 @@ export default function PredictPage() {
                         </button>
                     </div>
                     <Link href="/bird" className="bg-white border border-[#e3e6e8] border-l-4 border-l-[#1f8fb3] dark:border-l-[#4cbde0]! rounded-lg p-4 flex flex-col gap-1.5 hover:shadow-md transition-all">
-                        <span className="font-semibold text-base text-[#1f8fb3] dark:text-[#4cbde0]">Explore a Species →</span>
+                        <span className="font-semibold text-base text-[#1f8fb3] dark:text-[#4cbde0]">Look Up a Bird →</span>
                         <span className="text-base leading-relaxed text-[#6a737c]">Browse the list of all 525 species and dive into their full profile.</span>
                     </Link>
                     <Link href="/species" className="bg-white border border-[#e3e6e8] border-l-4 border-l-[#7c5cc4] dark:border-l-[#a88be6]! rounded-lg p-4 flex flex-col gap-1.5 hover:shadow-md transition-all">
@@ -747,7 +749,7 @@ export default function PredictPage() {
                     <div>
                         <div className="font-semibold text-base text-[#232629] mb-1">AI Prediction Disclaimer</div>
                         <div className="text-base text-[#6a737c] leading-relaxed">
-                            AI predictions may not always be accurate. Please verify results using reliable sources before making decisions.
+                            The AI can make mistakes. Double-check important results with a field guide or a bird expert.
                         </div>
                     </div>
                 </div>

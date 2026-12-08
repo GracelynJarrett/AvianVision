@@ -133,7 +133,7 @@ export default function Home() {
           <div>
             <div className="font-semibold text-base text-[#232629] mb-1">AI Prediction Disclaimer</div>
             <div className="text-base text-[#6a737c] leading-relaxed">
-              AI predictions may not always be accurate. Please verify results using reliable sources before making decisions.
+              The AI can make mistakes. Double-check important results with a field guide or a bird expert.
             </div>
           </div>
         </div>

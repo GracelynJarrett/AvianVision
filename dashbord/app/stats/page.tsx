@@ -117,7 +117,7 @@ export default function StatsPage() {
                         <h1 className="text-xl font-bold text-white mb-0.5">Model Performance</h1>
                         <p className="text-base text-[#9199a1]">
                             {isGate
-                                ? "AvianVision Bird Gate EfficientNetB0 — bird / not-bird filter"
+                                ? "AvianVision Bird Gate EfficientNetB0 — bird check: decides if a photo has a bird before naming the species"
                                 : "AvianVision EfficientNetB0 — 525 bird species"}
                         </p>
                     </div>
@@ -147,22 +147,23 @@ export default function StatsPage() {
                         {/* Three primary test metric cards */}
                         {[
                             // color = the number's color, edge = the card's colored top edge
-                            { label: "Test Accuracy", value: fmtPct(bestTest?.accuracy), color: "text-[#3ccf8e]", edge: "border-t-[#3ccf8e]" },
-                            { label: "Test F1 Score", value: fmtPct(bestTest?.f1_score), color: "text-[#a88be6]", edge: "border-t-[#a88be6]" },
-                            { label: "Test Loss", value: fmtLoss(bestTest?.loss), color: "text-[#f0a35a]", edge: "border-t-[#f0a35a]" },
-                        ].map(({ label, value, color, edge }) => (
+                            { label: "Test Accuracy", value: fmtPct(bestTest?.accuracy), sub: "right on photos it never saw", color: "text-[#3ccf8e]", edge: "border-t-[#3ccf8e]" },
+                            { label: "Test F1 Score", value: fmtPct(bestTest?.f1_score), sub: "balance across all species", color: "text-[#a88be6]", edge: "border-t-[#a88be6]" },
+                            { label: "Test Loss", value: fmtLoss(bestTest?.loss), sub: "how far off, lower is better", color: "text-[#f0a35a]", edge: "border-t-[#f0a35a]" },
+                        ].map(({ label, value, sub, color, edge }) => (
                             <div key={label} className={`bg-white/10 rounded-lg px-6 py-4 text-center min-w-[140px] border-t-4 ${edge}`}>
                                 <p className="text-sm text-[#9199a1] mb-1">{label}</p>
                                 <p className={`text-3xl font-bold ${color}`}>{value}</p>
+                                <p className="text-xs text-[#9199a1] mt-1">{sub}</p>
                             </div>
                         ))}
 
                         {/* Four secondary train/val metric cards */}
                         {[
                             { label: "Train Accuracy", value: fmtPct(bestTrain?.accuracy) },
-                            { label: "Val Accuracy", value: fmtPct(bestVal?.accuracy) },
-                            { label: "Val Precision", value: fmtPct(bestVal?.precision) },
-                            { label: "Val Recall", value: fmtPct(bestVal?.recall) },
+                            { label: "Validation Accuracy", value: fmtPct(bestVal?.accuracy) },
+                            { label: "Validation Precision", value: fmtPct(bestVal?.precision) },
+                            { label: "Validation Recall", value: fmtPct(bestVal?.recall) },
                         ].map(({ label, value }) => (
                             <div key={label} className="bg-white/10 rounded-lg px-4 py-3 text-center min-w-[110px]">
                                 <p className="text-sm text-[#9199a1] mb-1">{label}</p>
@@ -375,7 +376,8 @@ export default function StatsPage() {
                 {stage === 3 && (
                     <>
                         <div className="bg-white border border-[#e3e6e8] rounded-lg p-5 shadow-sm">
-                            <h2 className={`text-lg font-bold mb-2 ${STAGE_STYLE[stage].text}`}>Data Augmentation</h2>
+                            <h2 className={`text-lg font-bold mb-1 ${STAGE_STYLE[stage].text}`}>Data Augmentation</h2>
+                            <p className="text-sm text-[#9199a1] mb-2">Changing training photos a little (flips, zooms, color) so the AI learns better</p>
                             <p className="text-base text-[#6a737c] leading-relaxed">
                                 Data augmentation artificially expands the training dataset by applying random transformations
                                 to each image. This teaches the model to be more flexible and reduces the chance of it
@@ -464,7 +466,8 @@ export default function StatsPage() {
                 {stage === 4 && (
                     <>
                         <div className="bg-white border border-[#e3e6e8] rounded-lg p-5 shadow-sm">
-                            <h2 className={`text-lg font-bold mb-2 ${STAGE_STYLE[stage].text}`}>Hyperparameter Tuning</h2>
+                            <h2 className={`text-lg font-bold mb-1 ${STAGE_STYLE[stage].text}`}>Hyperparameter Tuning</h2>
+                            <p className="text-sm text-[#9199a1] mb-2">Testing different training settings to find the best ones</p>
                             <p className="text-base text-[#6a737c] leading-relaxed">
                                 Hyperparameters are settings that control how the model trains — they are not learned from the
                                 data, they are chosen before training begins. Tuning them means running the model multiple

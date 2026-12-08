@@ -80,14 +80,14 @@ const DEFAULT_INPUTS: string[] = [
 ];
 
 // Tab names shown in the main navigation bar
-const TABS = ["Compare", "All Bird Occurrence", "Maps", "Trends & Status", "About"] as const;
+const TABS = ["Compare", "All Bird Sightings", "Maps", "Trends & Status", "About"] as const;
 type TabName = typeof TABS[number];
 
 // Each tab has its own color (same palette as the predict page).
 // dot = the small circle on the tab, line = the underline when the tab is open.
 const TAB_COLORS: Record<TabName, { dot: string; line: string }> = {
     "Compare": { dot: "bg-[#7c5cc4] dark:bg-[#a88be6]", line: "border-[#7c5cc4] dark:border-[#a88be6]" },
-    "All Bird Occurrence": { dot: "bg-[#1f8fb3] dark:bg-[#4cbde0]", line: "border-[#1f8fb3] dark:border-[#4cbde0]" },
+    "All Bird Sightings": { dot: "bg-[#1f8fb3] dark:bg-[#4cbde0]", line: "border-[#1f8fb3] dark:border-[#4cbde0]" },
     "Maps": { dot: "bg-[#22a06b] dark:bg-[#3ccf8e]", line: "border-[#22a06b] dark:border-[#3ccf8e]" },
     "Trends & Status": { dot: "bg-[#d9822b] dark:bg-[#f0a35a]", line: "border-[#d9822b] dark:border-[#f0a35a]" },
     "About": { dot: "bg-[#d6527a] dark:bg-[#ef7fa0]", line: "border-[#d6527a] dark:border-[#ef7fa0]" },
@@ -366,6 +366,7 @@ export default function SpeciesPage() {
                                 <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
                                     <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
                                         <span className="font-semibold text-lg text-[#7c5cc4] dark:text-[#a88be6]">Side-by-Side Comparison</span>
+                                        <p className="text-xs text-[#9199a1] mt-0.5">Matching colors mean those birds are related (same order, family, or genus).</p>
                                     </div>
                                     {/* Horizontal scroll wrapper so narrow screens don't clip the table */}
                                     <div className="overflow-x-auto">
@@ -374,7 +375,7 @@ export default function SpeciesPage() {
                                                 <tr className="bg-[#f8f9f9]">
                                                     {/* Sticky label column */}
                                                     <th className="sticky left-0 z-10 bg-[#f8f9f9] px-4 py-3 text-left font-semibold text-[#232629] border-b border-[#e3e6e8] min-w-[130px]">
-                                                        Attribute
+                                                        Compare
                                                     </th>
                                                     {/* One column per active bird */}
                                                     {activeSlots.map(({ label, index }) => {
@@ -511,7 +512,7 @@ export default function SpeciesPage() {
                                 <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
                                     <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
                                         <span className="font-semibold text-lg text-[#22a06b] dark:text-[#3ccf8e]">Diet</span>
-                                        <span className="ml-2 text-base text-[#9199a1]">Common prey items recorded for each species.</span>
+                                        <span className="ml-2 text-base text-[#9199a1]">What each bird eats.</span>
                                     </div>
                                     <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                         {activeSlots.map(({ label, index }) => {
@@ -568,14 +569,14 @@ export default function SpeciesPage() {
                     )}
 
                     {/* ── All Bird Occurrence tab ───────────────────────────────── */}
-                    {tab === "All Bird Occurrence" && (
+                    {tab === "All Bird Sightings" && (
                         <div className="flex flex-col gap-5">
 
                             {/* Main occurrence map — always shows all 525 species */}
                             <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
                                 <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                                    <span className="font-semibold text-base text-[#232629]">All Bird Occurrence</span>
-                                    <span className="ml-2 text-base text-[#9199a1]">A global map of occurrence records across all 525 species in the dataset.</span>
+                                    <span className="font-semibold text-base text-[#232629]">All Bird Sightings</span>
+                                    <span className="ml-2 text-base text-[#9199a1]">A world map of sightings for all 525 species.</span>
                                 </div>
                                 <div className="p-5">
                                     <TableauEmbed url={process.env.NEXT_PUBLIC_ALL_BIRD_OCCURRENCE!} title="All Bird Occurrence" height="600px" clearFilter />
@@ -585,7 +586,8 @@ export default function SpeciesPage() {
                             {/* Species Density Heatmap — full width */}
                             <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
                                 <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                                    <span className="font-semibold text-base text-[#232629]">Species Density Heatmap</span>
+                                    <span className="font-semibold text-base text-[#232629]">Where Birds Are Seen Most</span>
+                                    <p className="text-xs text-[#9199a1] mt-0.5">heatmap: darker areas have more sightings</p>
                                 </div>
                                 <div className="p-5">
                                     <TableauEmbed url={process.env.NEXT_PUBLIC_SPECIES_HEATMAP!} title="Species Density Heatmap" height="600px" clearFilter />
@@ -604,7 +606,8 @@ export default function SpeciesPage() {
                                 </div>
                                 <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
                                     <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                                        <span className="font-semibold text-base text-[#232629]">Species Richness</span>
+                                        <span className="font-semibold text-base text-[#232629]">Number of Species by Area</span>
+                                        <p className="text-xs text-[#9199a1] mt-0.5">how many different species are seen in each place</p>
                                     </div>
                                     <div className="p-5">
                                         <TableauEmbed url={process.env.NEXT_PUBLIC_SPECIES_REICHNESS!} title="Species Richness" height="500px" clearFilter />
@@ -620,7 +623,8 @@ export default function SpeciesPage() {
                         <div className="flex flex-col gap-5">
                             <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
                                 <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                                    <span className="font-semibold text-base text-[#232629]">Species Density Heatmap</span>
+                                    <span className="font-semibold text-base text-[#232629]">Where Birds Are Seen Most</span>
+                                    <p className="text-xs text-[#9199a1] mt-0.5">heatmap: darker areas have more sightings</p>
                                 </div>
                                 <div className="p-5">
                                     <TableauEmbed
@@ -634,7 +638,8 @@ export default function SpeciesPage() {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
                                     <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                                        <span className="font-semibold text-base text-[#232629]">Species Richness</span>
+                                        <span className="font-semibold text-base text-[#232629]">Number of Species by Area</span>
+                                        <p className="text-xs text-[#9199a1] mt-0.5">how many different species are seen in each place</p>
                                     </div>
                                     <div className="p-5">
                                         <TableauEmbed
@@ -647,7 +652,7 @@ export default function SpeciesPage() {
                                 </div>
                                 <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
                                     <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                                        <span className="font-semibold text-base text-[#232629]">Country Distribution</span>
+                                        <span className="font-semibold text-base text-[#232629]">Sightings by Country</span>
                                     </div>
                                     <div className="p-5">
                                         <TableauEmbed
@@ -666,8 +671,8 @@ export default function SpeciesPage() {
                     {tab === "Trends & Status" && (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             {[
-                                { env: process.env.NEXT_PUBLIC_OBSERVATION_BY_YEAR!, title: "Observation Trend by Year" },
-                                { env: process.env.NEXT_PUBLIC_MONTHLY_SIGHTING_OVERTIME!, title: "Monthly Sighting Over Time" },
+                                { env: process.env.NEXT_PUBLIC_OBSERVATION_BY_YEAR!, title: "Sightings by Year" },
+                                { env: process.env.NEXT_PUBLIC_MONTHLY_SIGHTING_OVERTIME!, title: "Sightings by Month" },
                                 { env: process.env.NEXT_PUBLIC_POPULATION_TREND!, title: "Population Trend" },
                                 { env: process.env.NEXT_PUBLIC_CONSERVATION_STATUS!, title: "Conservation Status" },
                             ].map(({ env, title }) => (
