@@ -60,8 +60,16 @@ _merged_id_to_row = None  # maps merged label ID (0-524) → list of every row i
 # To find a row number, open the photo link, press F12, go to the Network tab,
 # refresh, click the image request, and read "X-Dataset-Row" under Response Headers.
 SKIPPED_IMAGE_ROWS = {
-    252, # example: ABBOTTS BOOBY photo 3, watermark
+    252,  # ABBOTTS BOOBY photo 3, watermark
     253,
+    10704,  # BAY-BREASTED WARBLER photo 4, watermark (© 2007 Lloyd Spitalnik)
+    26493,  # CRANE HAWK photo 3, watermark (circular stock-photo logo)
+    45061,  # HIMALAYAN BLUETAIL photo 4, watermark (Dreamstime)
+    59079,  # ORNATE HAWK EAGLE photo 0, watermark (alamy repeated text)
+    67977,  # ROSE BREASTED GROSBEAK photo 1, watermark (dreamstime)
+    73734,  # SPOTTED CATBIRD photo 0, watermark (logo, upper-left)
+    74301,  # SRI LANKA BLUE MAGPIE photo 3, watermark (alamy repeated text)
+    76079,  # TAILORBIRD photo 2, watermark (© 2008 photographer credit)
 }
 
 def _build_image_index():

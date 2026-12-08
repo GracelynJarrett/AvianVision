@@ -1447,7 +1447,7 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 ---
 
 
-## Week [#] Review
+## Week 10 Review
 
 **Week Goal:** Created hte powerpoin and add the lgo in feacher
 
@@ -1472,21 +1472,22 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 **Day Goal:** Finnish fixing the wording on the dashboard
 
-**What Was Done:** 
+**What Was Done:** I Finnish fixing the wording on the dashboard, and started looking though the hugging Face data set for watermakes
 
-**Challenges:**
+**Challenges:** no chalinges
 
-**Blockers:** 
+**Blockers:** no blockers
 
 **Summary:**
+    Today I finnish fixing wording on the dashboard and stated looking though the hugging face dataset for any watermarks
 
 **Time:**
-    - Total:
+    - Total: 2 hours
 ---
 
-## [Day of Week] 
+## Tusday December 8, 2026
 
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+**Day Goal:** Finnish fixing the dashboard, clean up the repository, pratics presenting
 
 **What Was Done:** [What was accomplished — 1 sentence max]
 
