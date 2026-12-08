@@ -1,6 +1,6 @@
 """
 Combine the bird gate manifests and split them into train, val, test, and challenge.
-Run from the project root: python src/bird_gate/commbind_split_data.py
+Run from the project root: python src/bird_gate/combine_split_data.py
 """
 import hashlib
 from pathlib import Path
@@ -193,7 +193,7 @@ def quick_test():
 
 if __name__ == "__main__":
     import sys
-    # Run "python src/bird_gate/commbind_split_data.py --test" for the quick test
+    # Run "python src/bird_gate/combine_split_data.py --test" for the quick test
     if "--test" in sys.argv:
         quick_test()
     else:

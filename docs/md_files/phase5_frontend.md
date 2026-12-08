@@ -1,6 +1,6 @@
 # Phase 5 — Frontend/Dashboard
 
-**Status:** Not Started
+**Status:** Complete
 
 ---
 
@@ -89,8 +89,22 @@ plan. Document any changes in the Change Log.
 
 ## Results & Notes
 
-[Filled in after the phase is complete.]
+Phase 5 was completed during Weeks 6–11. The dashboard was built using Next.js and connects to all FastAPI endpoints.
+
+**Pages**
+- Home: Displays a bird slideshow with species information and links to individual bird pages.
+- Bird: Shows detailed information about a selected species, including enrichment data, Tableau maps and graphs, and plumage images sourced from the Hugging Face dataset API.
+- Stats: Displays model training metrics and the top 5 hypertuning models from MLflow.
+- Species: A browsable list of all 525 species with links to individual bird pages.
+- Predict: Allows users to upload an image and receive a prediction with a confidence score and enrichment data.
+
+**Additional Features**
+- Login and account system added in Week 11 so users can save their prediction history.
+- Dark mode added, including dark mode support for Tableau graphs and maps.
+- Tableau embedded for maps and graphs after Tableau Cloud access was confirmed.
+- Bird images sourced through the Hugging Face dataset API, replacing an earlier Wikimedia connection.
+- Header includes a search bar for finding species by name.
 
 ---
 
-*Last updated: 2026-09-22*
+*Last updated: 2026-12-08*

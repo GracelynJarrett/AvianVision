@@ -1,4 +1,4 @@
-this document now hods the todo list I need to do before next Wednesay (Decemer 9) 6 days out. The task that have (--) is advices from my profecer. any task that has (...) is advices from othere users
+This document holds the to-do list I need to complete before next Wednesday (December 9), 6 days out. Tasks marked with (--) are advice from my professor. Tasks marked with (...) are advice from other users.
 
 # Todo list
 [X] Power point
@@ -12,8 +12,8 @@ this document now hods the todo list I need to do before next Wednesay (Decemer 
 
 ## Login
   [X] play around with the Login page layout
-  [X] add * to things that are manitory to fill in when crating an account
-  [X] Add that uses cant have specail chariters to there first, last and usernames
+  [X] add * to things that are mandatory to fill in when creating an account
+  [X] Add that users can't have special characters in their first, last, and usernames
   [X] need to change birdbro24% to birdbro24 (my main account right now)
 
 ## Power Point
@@ -23,30 +23,30 @@ this document now hods the todo list I need to do before next Wednesay (Decemer 
 
 ## Dashboard
   [X] Add more color ...
-  [X] Change some wording so it makes more sence for users ...
-  [] Look through all the hugging face images for any watermarks and add them to the dont use list
+  [X] Change some wording so it makes more sense for users ...
+  [X] Look through all the Hugging Face images for any watermarks and add them to the don't use list
   [] get more test photos
   [] orginze test photos - does not work, - does work, -close but not quite works
-  [] Have the low cofideds level message be more persional. This means there will be two differnet meassanges, one for any image that faild the gate model and one for it if pass the gate model but fails the classification model
+  [X] Have the low confidence level message be more personal. This means there will be two different messages — one for any image that failed the gate model and one for if it passes the gate model but fails the classification model
 
 ## Clean up
-  [] Fix and update any an all documents
+  [] Fix and update any and all documents
   [] clean up the repository
   
 ## Other pages
- ### Seting page
-  [] users can update there acounts
+ ### Settings Page
+  [] users can update their accounts
   [] users can change the lighting
   [] other stuff?
 
   ---
 
- ### Records page
- [] Login users can see there records of passed bird 
- [] each record would deplay
+ ### Records Page
+ [] Login users can see their records of past birds
+ [] each record would display
     - uploaded image
     - prediction name
-    - the confidecse level
+    - the confidence level
     - date
 
   ---
@@ -57,7 +57,7 @@ this document now hods the todo list I need to do before next Wednesay (Decemer 
 
 
 
-# Propeser feedback
+# Professor Feedback
 I love the visual style of your slides. They have a distinctive appearance that complements your project.
 The bird animation is a great addition and gives your presentation personality.
 Your application looks good and has a nice visual appearance.

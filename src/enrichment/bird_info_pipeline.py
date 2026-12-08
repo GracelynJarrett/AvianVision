@@ -3,7 +3,7 @@
 # Purpose: Fetches all static enrichment data for the 525 bird species in the
 # AvianVision dataset and saves one MongoDB document per species directly to
 # MongoDB Atlas. This script does NOT handle individual sighting/observation
-# records — that is handled by observations_pipline.py.
+# records — that is handled by observations_pipeline.py.
 #
 # Data sources:
 #   - GBIF Taxonomy API      → class, order, family, genus, gbif_key
@@ -181,7 +181,7 @@ def fetch_gbif_occurrence_summary(gbif_key, max_records=300):
     by number of sightings, and a month-by-month breakdown.
 
     This function does NOT return or store the individual sighting records.
-    Individual records are handled by observations_pipline.py.
+    Individual records are handled by observations_pipeline.py.
 
     Returns a dict with total_sightings, top_countries (list of 5 dicts),
     and monthly_sightings (dict with keys '1' through '12')."""

@@ -11,13 +11,11 @@ patterns, diet, and conservation status — to give the user a richer result.
 
 ## What It Does
 
-1. A user uploads an image of a bird
-2. AvianVision's model analyzes the image and identifies the species
-3. If the model is not confident enough in its prediction, the bird is flagged as unknown 
-   rather than returning an incorrect result
-4. The identified species is looked up across multiple data sources to return enrichment 
-   information alongside the prediction
-5. enrichment data is pulled in
+1. A user uploads an image
+2. The bird gate model checks whether the image is actually a bird — if not, the user is shown a message to try a different photo
+3. If the image passes the gate, the species classifier identifies the bird out of 525 possible species
+4. If the model is not confident enough in its prediction, the result is flagged as unknown rather than returning an incorrect species
+5. The identified species is looked up across GBIF, the IUCN Red List, and the Avian Diet Database to return enrichment information alongside the prediction
 
 ---
 
@@ -31,23 +29,23 @@ patterns, diet, and conservation status — to give the user a richer result.
 | Frontend | Next.js |
 | Dataset | Hugging Face — 525 bird species |
 | Enrichment Sources | GBIF, IUCN Red List, Avian Diet Database |
-| Visualizations | Tableau| 
-|Bird Gate Mode| EfficientNetB0|
+| Visualizations | Tableau |
+| Bird Gate Model | EfficientNetB0 (transfer learning) |
 
 ---
 
 ## Project Structure
 AvianVision/
-├── data/ # Dataset metadata and mapping files
-├── docs/ # Project documentation and logs
-├── models/ # Trained model weights and MLflow artifacts
-├── notebooks/ # Exploratory analysis and experiments
-├── configs/ # YAML configuration files
-├── src/ # Source code
-├── tests/ # Tests
-├── api/ # The FastAPI Backend
-├── dashboard/ the Next.js frontend
-├── CLAUDE.md # AI assistant instructions
+├── data/            # Dataset metadata and mapping files
+├── docs/            # Project documentation and logs
+├── models/          # Trained model weights and MLflow artifacts
+├── notebooks/       # Exploratory analysis and experiments
+├── configs/         # YAML configuration files
+├── src/             # Source code
+├── tests/           # Tests
+├── api/             # FastAPI backend
+├── dashbord/        # Next.js frontend
+├── CLAUDE.md        # AI assistant instructions
 └── requirements.txt
 
 ---

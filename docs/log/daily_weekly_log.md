@@ -603,7 +603,7 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 
 **Time:**
-    - Total: 2
+    - Total: 2 hours
 
 ---
 
@@ -696,7 +696,7 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
     Today I started working on a notebook that explored the occurrences and enrichment data, and the graphs/maps would be used on the dashboard. However, after I successfully got access to the data I got a Tableau key. So I created a script to download the MongoDB data as CSV files so that tomorrow I can explore the different graphs/maps.
 
 **Time:**
-    - Total:
+    - Total: Not recorded
 
 ---
 
@@ -1262,14 +1262,14 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 ## Monday November 23, 2026
 **Day Goal:** Update daily_weekly_log.md, clean up the daily_weekly_log.md, analyze the gate model hypertuning results. 
 
-**What Was Done:** Updated and cleaned up the daily_weekly_log. and picked hypertuning model, added a logo
+**What Was Done:** Updated and cleaned up the daily_weekly_log.md and picked hypertuning model, added a logo
 
-**Challenges:** I ran so code to get missing bird records but it stoped halfway thorugh so now I have to restart it
+**Challenges:** I ran some code to get missing bird records but it stopped halfway through, so now I have to restart it
 
 **Blockers:** No blockers for today
 
 **Summary:**
-    Today i updated and clean the daily_weely_log.md file, so now all the grammer and spelling is fixed. I also analyed the Jypertuning results and added in the test set. On top of that I was able to add my logo in. 
+    Today I updated and cleaned the daily_weekly_log.md file, so now all the grammar and spelling is fixed. I also analyzed the hypertuning results and added in the test set. On top of that I was able to add my logo in.
 
 
 **Time:**
@@ -1278,16 +1278,16 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 ---
 
 ## Tuesday November 24, 2026
-**Day Goal:** Attach the gate model to my systom, test it out. Fix the dark mode on the maps/graphs
+**Day Goal:** Attach the gate model to my system, test it out. Fix the dark mode on the maps/graphs.
 
-**What Was Done:** Added and tested the gate model to my project systom, and started to work on fixing the dark mode
+**What Was Done:** Added and tested the gate model to my project system, and started to work on fixing the dark mode.
 
 **Challenges:** No challenges today
 
-**Blockers:** No blockets for today
+**Blockers:** No blockers for today
 
 **Summary:**
-    Today i attached the gate model to my project systom and I tested it out and it worked! the Airplain image that was giving me probloms was cought and nothing whent through to the classification model. I also started to work on fixing up my dark mode for the maps and graphs
+    Today I attached the gate model to my project system and I tested it out and it worked! The airplane image that was giving me problems was caught and nothing went through to the classification model. I also started to work on fixing up my dark mode for the maps and graphs.
 
 
 **Time:**
@@ -1295,17 +1295,17 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 ---
 
-## Wedsnday Novemer 25, 2026
-**Day Goal:** Work on updateding the dashboard
+## Wednesday November 25, 2026
+**Day Goal:** Work on updating the dashboard
 
-**What Was Done:** Chreated a todo list, and finshed 4/9 dashboard updatas
+**What Was Done:** Created a to-do list, and finished 4/9 dashboard updates
 
 **Challenges:** No challenges
 
 **Blockers:** No blockers
 
 **Summary:**
-    Today I created a todo list of things I would like to get done before my finnal presionation. In the dashboard seciont I complited 4/9 fixs. Including the dark mode for the maps and graphs. I fixed the lag on the bird and species page, I added the gate datasorces to the footer, and I swiched from wikimida to huggingFace database for the plumge and the slideshow images
+    Today I created a to-do list of things I would like to get done before my final presentation. In the dashboard section I completed 4/9 fixes, including the dark mode for the maps and graphs. I fixed the lag on the bird and species page, I added the gate data sources to the footer, and I switched from Wikimedia to the Hugging Face database for the plumage and the slideshow images.
 
 
 **Time:**
@@ -1313,8 +1313,8 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 ---
 
-## Thursday  November 26, 2026 Thankgiving day
-**Day Goal:** Complets at less 2 more dashbaord fixs
+## Thursday November 26, 2026 — Thanksgiving Day
+**Day Goal:** Complete at least 2 more dashboard fixes
 
 **What Was Done:** I completed all the dashboard fixs
 
@@ -1323,7 +1323,7 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 **Blockers:** No blockers for today
 
 **Summary:**
-    Today I worked all and finnished the remaing 5/9 dashboard fixs
+    Today I worked on and finished the remaining 5/9 dashboard fixes.
 
 
 **Time:**
@@ -1336,150 +1336,149 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 ## Week 10 Review
 
-**Week Goal:** Attach the new model to my systoem pipline and fix the dashboard
+**Week Goal:** Attach the new model to my system pipeline and fix the dashboard
 
-**What Was Done:** I attached the new modle to my systome pipline and fix the dashboard
+**What Was Done:** I attached the new model to my system pipeline and fixed the dashboard
 
-**What Was Not Done:** I didnt creat the powerpoint
+**What Was Not Done:** I didn't create the PowerPoint
 
 **Challenges:** I was really busy 
 
-**Carried Into Next Week:** create the powerpoint
+**Carried Into Next Week:** Create the PowerPoint
 
 **Weekly Summary:**
-    This week I finsh analysing the gate model and I added it to my systetom pipline. Now the users pic gost through the gate model and if it passes it gos to the predition model. After adding the gate model to the systemp pipline I worked on added small updateds to my dashboard. 
+    This week I finished analyzing the gate model and I added it to my system pipeline. Now the user's picture goes through the gate model, and if it passes it goes to the prediction model. After adding the gate model to the system pipeline I worked on adding small updates to my dashboard.
 
 ---
 
 
 
 # Week 11 - Last week 
-**Week Goal:** Create the powerpoint and add the logo in feacher. 
+**Week Goal:** Create the PowerPoint and add the login feature.
 
 ---
 
 ## Monday November 30, 2026
 
-**Day Goal:** Creat the plain for the log in feacher and starte working on it
+**Day Goal:** Create the plan for the login feature and start working on it
 
-**What Was Done:** I created a plain for the account feacher, I also had two different users test out and give feed back for my project so far. 
+**What Was Done:** I created a plan for the account feature. I also had two different users test it out and give feedback on my project so far.
 
 **Challenges:** no challenges
 
 **Blockers:** I have a head cold
 
 **Summary:**
-    Today I created a plain for the account feacher and started working on it. I had two different users test out and give me feed back for my project so far.
+    Today I created a plan for the account feature and started working on it. I had two different users test it out and give me feedback on my project so far.
 
 **Time:**
     - Total: 5 hours
 
 ---
 
-## Tusday December 1, 2026 
+## Tuesday December 1, 2026
 
-**Day Goal:** Create the powerpoint and finnish adding in the log in feacher
+**Day Goal:** Create the PowerPoint and finish adding in the login feature
 
-**What Was Done:** the powerpoint was created, the added feacher log was finnish bing added
+**What Was Done:** The PowerPoint was created, the login feature was finished being added
 
 **Challenges:** no challenges
 
 **Blockers:** I still have a cold
 
 **Summary:**
-    Today I finnish added the account feacher and I created the powerpoint
+    Today I finished adding the account feature and I created the PowerPoint.
 
-    **Time:**
+**Time:**
     - Total: 4 hours 30 m
 ---
 
-## Wenday December 2 2026
+## Wednesday December 2, 2026
 
-**Day Goal:** Add the last 6 prediton to species, start working on the seting and the report page. 
+**Day Goal:** Add the last 6 predictions to species, start working on the settings and the report page.
 
-**What Was Done:** Added the 6 preditions to species, fix other small mistakes on the logoin pages
+**What Was Done:** Added the 6 predictions to species, fixed other small mistakes on the login pages
 
 **Challenges:** no challenges for today
 
 **Blockers:** no blockers
 
 **Summary:**
-    Today I fininsh added the last 6 predition to species and I fixed up other small errores. I also spent most of my time preparing to my pratics presination. 
+    Today I finished adding the last 6 predictions to species and I fixed up other small errors. I also spent most of my time preparing for my practice presentation.
 
-
-    **Time:**
-    - Total: 3 hours 30 minuts
+**Time:**
+    - Total: 3 hours 30 minutes
 ---
 
 
-## Thursday December 3 2026
+## Thursday December 3, 2026
 
-**Day Goal:** Write down what I what to get done, start working on the list
+**Day Goal:** Write down what I want to get done, start working on the list
 
-**What Was Done:** I chreated a list of stuff I need to do, I fix my powerpoint, and my login page
+**What Was Done:** I created a list of stuff I need to do, I fixed my PowerPoint and my login page
 
 **Challenges:** no challenges
 
 **Blockers:** no blockers
 
 **Summary:**
-    Today I made a list of things I would like to get done before next wednsday. I also completed fixing up my powerpoint, and my loging page. 
+    Today I made a list of things I would like to get done before next Wednesday. I also completed fixing up my PowerPoint and my login page.
 
 
 **Time:**
     - Total: 4 hours
 ---
 
-## Saterday December 5, 2026
+## Saturday December 5, 2026
 **Day Goal:** Finish fixing the dashboard
 
-**What Was Done:** Finnish adding the color to the dashboard
+**What Was Done:** Finished adding the color to the dashboard
 
-**Challenges:** no challanges
+**Challenges:** no challenges
 
 **Blockers:** no blockers
 
 **Summary:**
-    Today I finnish adding color to dashboard
+    Today I finished adding color to the dashboard.
 
 **Time:**
-    - Total: 3
+    - Total: 3 hours
 ---
 
 
-## Week 10 Review
+## Week 11 Review
 
-**Week Goal:** Created hte powerpoin and add the lgo in feacher
+**Week Goal:** Create the PowerPoint and add the login feature
 
-**What Was Done:** Created the powerpoint, added the logo in feacher, add in color to the dashboard
-**What Was Not Done:** Doc was not cleaned up, the reposatiory was not cleaned up
+**What Was Done:** Created the PowerPoint, added the login feature, and added color to the dashboard
+**What Was Not Done:** Docs were not cleaned up, the repository was not cleaned up
 
-**Challenges:** there was no challenges
+**Challenges:** There were no challenges
 
-**Carried Into Next Week:** Clean up reposatory and Docs
+**Carried Into Next Week:** Clean up repository and docs
 
 **Weekly Summary:**
-    This week I created the my powerpoint and added in the logo in feacher I also added some clolor to my dashboard
+    This week I created my PowerPoint and added in the login feature. I also added some color to my dashboard.
 
 ---
 
 
-# Week 12 - Presintation
-**Week Goal:** Finnish last minute tuchoses to my capstone, presents
+# Week 12 - Presentation
+**Week Goal:** Finish last-minute touches to my capstone and present
 
 ---
 ## Monday December 7 2026
 
-**Day Goal:** Finnish fixing the wording on the dashboard
+**Day Goal:** Finish fixing the wording on the dashboard
 
-**What Was Done:** I Finnish fixing the wording on the dashboard, and started looking though the hugging Face data set for watermakes
+**What Was Done:** I finished fixing the wording on the dashboard and started looking through the Hugging Face dataset for watermarks
 
-**Challenges:** no chalinges
+**Challenges:** no challenges
 
 **Blockers:** no blockers
 
 **Summary:**
-    Today I finnish fixing wording on the dashboard and stated looking though the hugging face dataset for any watermarks
+    Today I finished fixing the wording on the dashboard and started looking through the Hugging Face dataset for any watermarks.
 
 **Time:**
     - Total: 2 hours
@@ -1487,7 +1486,7 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 ## Tusday December 8, 2026
 
-**Day Goal:** Finnish fixing the dashboard, clean up the repository, pratics presenting
+**Day Goal:** Finish fixing the dashboard, clean up the repository, practice presenting
 
 **What Was Done:** [What was accomplished — 1 sentence max]
 
