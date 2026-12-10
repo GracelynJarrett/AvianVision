@@ -50,6 +50,40 @@ AvianVision/
 
 ---
 
+## How to Run
+
+### Prerequisites
+- Python 3.12
+- Node.js (for the dashboard)
+- A `.env` file in the project root with your API keys and MongoDB connection string
+
+### 1. Install Python dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Start the backend
+```bash
+uvicorn api.main:app --reload
+```
+The API will be available at `http://localhost:8000`.
+
+### 3. Start the dashboard
+```bash
+cd dashbord
+npm install
+npm run dev
+```
+The dashboard will be available at `http://localhost:3000`.
+
+### 4. Start MLflow (optional)
+```bash
+mlflow ui
+```
+The MLflow dashboard will be available at `http://localhost:5000`.
+
+---
+
 ## Author
 
 **Gracelyn Jarrett**

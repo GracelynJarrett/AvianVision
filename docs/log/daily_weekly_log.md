@@ -1218,7 +1218,7 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 ---
 
 ## Friday November 20, 2026
-**Day Goal:** Start traing hypertuning model, work on fixing the dashboard
+**Day Goal:** Start training hypertuning model, work on fixing the dashboard
 
 **What Was Done:** All the hypertuning models were done training, fixed the slideshow and the page connections
 
@@ -1316,7 +1316,7 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 ## Thursday November 26, 2026 — Thanksgiving Day
 **Day Goal:** Complete at least 2 more dashboard fixes
 
-**What Was Done:** I completed all the dashboard fixs
+**What Was Done:** I completed all the dashboard fixes
 
 **Challenges:** No challenges for today
 
@@ -1484,125 +1484,21 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
     - Total: 2 hours
 ---
 
-## Tusday December 8, 2026
+## Tuesday December 8, 2026
 
 **Day Goal:** Finish fixing the dashboard, clean up the repository, practice presenting
 
-**What Was Done:** [What was accomplished — 1 sentence max]
+**What Was Done:** Finish fixing the dashboard and clean up the repository and practice presenting
 
-**Challenges:** [Any challenges faced — 3 words min]
+**Challenges:** no challenges
 
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
-**Time:**
-    - Total:
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
+**Blockers:** no blockers
 
 **Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+
 
 **Time:**
-    - Total:
+    - Total: 2 hours
 ---
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
-**Time:**
-    - Total:
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
-**Time:**
-    - Total:
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
-**Time:**
-    - Total:
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
-**Time:**
-    - Total:
----
-
-
-## Week [#] Review
-
-**Week Goal:** [The goal of the week — 1 sentence max]
-
-**What Was Done:** [What got done — 1 sentence max]
-
-**What Was Not Done:** [What didn't get done — 3 words min]
-
-**Challenges:** [The week's main challenge — 3 words min]
-
-**Carried Into Next Week:** [What's being added to next week's goals — 3 words min]
-
-**Weekly Summary:**
-[Expand on everything above in a short paragraph. Cover what was done, what wasn't done 
-and why, main challenges, any changes to project files or the project plan, and what the 
-carry-over means for next week's goals.]
-
----
+## Wednesday December 9, 2026 - Last entry 
+    Today I presented my Presentation and I think I did a really good job. I was really nervous but I was able to show off everything I wanted to show. I feel really good at how my presentation went. 
