@@ -2,6 +2,9 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import TableauEmbed from "@/conmponents/TableauEmbed";
+import Link from "next/link";
+import { authHeaders, useCurrentUser } from "@/lib/auth";
+import RecordsPicker, { PredictionRecord } from "@/conmponents/recordspicker";
 
 // Not used right now. Kept so it is easy to bring back later for guest mode.
 const DEFAULT_BIRD = "EUROPEAN TURTLE DOVE";
@@ -37,6 +40,15 @@ function cleanPreyList(list: any[]): string[] {
         });
 }
 
+// Each section card has its own color, the same as its tab on the predict page.
+// top = colored top edge, text = title color. The ! makes the edge win over the dark mode border rule in globals.css.
+const SECTION_COLORS = {
+    taxonomy: { top: "border-t-[#7c5cc4] dark:border-t-[#a88be6]!", text: "text-[#7c5cc4] dark:text-[#a88be6]" },
+    diet: { top: "border-t-[#22a06b] dark:border-t-[#3ccf8e]!", text: "text-[#22a06b] dark:text-[#3ccf8e]" },
+    about: { top: "border-t-[#d9822b] dark:border-t-[#f0a35a]!", text: "text-[#d9822b] dark:text-[#f0a35a]" },
+    location: { top: "border-t-[#1f8fb3] dark:border-t-[#4cbde0]!", text: "text-[#1f8fb3] dark:text-[#4cbde0]" },
+};
+
 // A single prey pill — hovering fetches a Wikipedia thumbnail and shows it in a card above the pill
 function PreyPill({ name, filled = false }: { name: string; filled?: boolean }) {
     const [showCard, setShowCard] = useState(false);
@@ -69,8 +81,8 @@ function PreyPill({ name, filled = false }: { name: string; filled?: boolean }) 
         >
             {/* The pill — filled orange for prey types, outlined for specific prey names */}
             <span className={`cursor-pointer rounded-full px-3 py-1 text-sm select-none transition-opacity hover:opacity-80 ${filled
-                ? "bg-[#ffbc88] font-medium text-[#232629]"
-                : "bg-white border border-[#ffbc88] text-[#232629]"
+                ? "bg-[#22a06b] font-medium text-white dark:bg-[#3ccf8e] dark:text-[#10261b]"
+                : "bg-white border border-[#22a06b] dark:border-[#3ccf8e] text-[#232629]"
                 }`}>
                 {name}
             </span>
@@ -150,9 +162,9 @@ function TaxonomySection({ birdData }: { birdData: any }) {
     const expanded = levels.find(l => l.label === expandedLevel) ?? null;
 
     return (
-        <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
+        <div className={`bg-white border border-[#e3e6e8] border-t-4 ${SECTION_COLORS.taxonomy.top} rounded-lg overflow-hidden`}>
             <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                <span className="font-semibold text-base text-[#232629]">Classification</span>
+                <span className={`font-semibold text-lg ${SECTION_COLORS.taxonomy.text}`}>Classification (Family Tree)</span>
                 <span className="ml-2 text-base text-[#9199a1]">Click any level to learn more.</span>
             </div>
             <div className="p-5">
@@ -165,7 +177,7 @@ function TaxonomySection({ birdData }: { birdData: any }) {
                                 <button
                                     onClick={() => handleBoxClick(level.label)}
                                     className={`flex flex-col items-center rounded-lg px-4 py-2.5 min-w-[90px] border-2 transition-colors cursor-pointer ${isOpen
-                                        ? "bg-[#fdf2d8] border-[#ffbc88]"
+                                        ? "bg-[#f1ecfa] dark:bg-[#2a2240] border-[#7c5cc4] dark:border-[#a88be6]"
                                         : "bg-[#f8f9f9] border-[#e3e6e8] hover:border-[#babfc4]"
                                         }`}
                                     aria-expanded={isOpen}
@@ -208,6 +220,18 @@ function BirdPageInner() {
     const [birdDataLoading, setBirdDataLoading] = useState(true);
     const [birdImage, setBirdImage] = useState<string | null>(null);
 
+    // Who is signed in (null = guest). Only signed-in users can use their past predictions.
+    const { user } = useCurrentUser();
+
+    // The newest bird this user predicted, used by the "Last Prediction" button
+    const [latestPrediction, setLatestPrediction] = useState<string | null>(null);
+
+    // True after a guest clicks "Last Prediction", to show the "please sign in first" message
+    const [showSignInMessage, setShowSignInMessage] = useState(false);
+
+    // True while the "My Records" popup is open
+    const [showRecords, setShowRecords] = useState(false);
+
 
     // Which page of prey items to show (10 at a time); resets when bird changes
     // True once we know which bird to show, so the Tableau charts only load once, for the right bird
@@ -237,12 +261,15 @@ function BirdPageInner() {
         // A ?species= link (like "Learn more" in the slideshow) always wins, so do nothing
         if (searchParams.get("species")) return;
 
-        fetch("http://127.0.0.1:8000/predictions/recent?count=1")
+        // authHeaders() sends the login token, so the API returns only this user's predictions
+        // (guests get an empty list, so they see a random bird)
+        fetch("http://127.0.0.1:8000/predictions/recent?count=1", { headers: authHeaders() })
             .then(response => response.json())
             .then(data => {
                 // Take the newest predicted bird; if there are none, a random bird is picked below
                 const latest = data.predictions?.[0]?.species_label;
                 if (latest) {
+                    setLatestPrediction(latest);
                     setSearchQuery(latest);
                     setSelectedBird(latest);
                 }
@@ -344,13 +371,51 @@ function BirdPageInner() {
         setPreyPage(0);
     }
 
+    // Shows the user's newest predicted bird. Guests get the "please sign in first" message instead.
+    function handleLastPrediction() {
+        if (!user) {
+            setShowSignInMessage(true);
+            return;
+        }
+        if (!latestPrediction) return;
+        setSearchQuery(latestPrediction);
+        setSelectedBird(latestPrediction);
+        setPreyPage(0);
+    }
+
+    // Opens the "My Records" popup. Guests get the "please sign in first" message instead.
+    function handleOpenRecords() {
+        if (!user) {
+            setShowSignInMessage(true);
+            return;
+        }
+        setShowRecords(true);
+    }
+
+    // Shows the bird from the record the user picked, then closes the popup
+    function handlePickRecord(record: PredictionRecord) {
+        setSearchQuery(record.species_label);
+        setSelectedBird(record.species_label);
+        setPreyPage(0);
+        setShowRecords(false);
+    }
+
     return (
         <main className="flex-1 min-w-0 bg-[#f8f9f9] p-6 flex flex-col gap-5">
+
+            {/* "My Records" popup (only shows while showRecords is true) */}
+            <RecordsPicker
+                open={showRecords}
+                onClose={() => setShowRecords(false)}
+                onPick={handlePickRecord}
+                // The bird already on the page can't be picked again
+                pickedLabels={selectedBird ? [selectedBird] : []}
+            />
 
             {/* ── Search card ──────────────────────────────────────────────────── */}
             <div className="bg-white border border-[#e3e6e8] rounded-lg p-5 shadow-sm" style={{ borderTop: "3px solid #ffbc88" }}>
                 <h1 className="text-xl font-bold text-[#232629] mb-1">Bird Explorer</h1>
-                <p className="text-base text-[#6a737c] mb-4">Search any of the 525 species in the AvianVision dataset.</p>
+                <p className="text-base text-[#6a737c] mb-4">Search any of the 525 bird species AvianVision knows.</p>
                 <div className="flex gap-3 max-w-xl">
                     <input
                         id="bird-search"
@@ -368,11 +433,33 @@ function BirdPageInner() {
                     <button
                         onClick={handleRandom}
                         disabled={birdNames.length === 0}
-                        className="rounded-lg border border-[#d6d9dc] bg-white px-5 py-2.5 text-base font-semibold text-[#232629] hover:bg-[#f1f2f3] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                        className="rounded-lg border border-[#d9822b] bg-[#fdf1e6] px-5 py-2.5 text-base font-semibold text-[#b5651d] hover:bg-[#fae3cc] dark:border-[#f0a35a] dark:bg-[#3a2a1a] dark:text-[#f0a35a] dark:hover:bg-[#4a3420] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                     >
                         Random Bird
                     </button>
+                    {/* Last Prediction: faded for guests (clicking shows the sign-in message);
+                        turned off for signed-in users who have no predictions yet */}
+                    <button
+                        onClick={handleLastPrediction}
+                        disabled={!!user && !latestPrediction}
+                        className={`rounded-lg border border-[#1f8fb3] bg-[#e6f4f9] px-5 py-2.5 text-base font-semibold text-[#17708d] hover:bg-[#cfe9f3] dark:border-[#4cbde0] dark:bg-[#17303a] dark:text-[#4cbde0] dark:hover:bg-[#1d3d4a] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${!user ? "opacity-50" : ""}`}
+                    >
+                        Last Prediction
+                    </button>
+                    {/* My Records: faded for guests (clicking shows the sign-in message) */}
+                    <button
+                        onClick={handleOpenRecords}
+                        className={`rounded-lg border border-[#7c5cc4] bg-[#f1ecfa] px-5 py-2.5 text-base font-semibold text-[#5b3f9e] hover:bg-[#e4dbf6] dark:border-[#a88be6] dark:bg-[#2a2240] dark:text-[#cbb8f2] dark:hover:bg-[#352b52] transition-colors whitespace-nowrap ${!user ? "opacity-50" : ""}`}
+                    >
+                        My Records
+                    </button>
                 </div>
+                {/* Message for guests who try to use their past predictions */}
+                {showSignInMessage && !user && (
+                    <p className="mt-3 text-sm text-red-600 font-medium">
+                        Please <Link href="/signin" className="underline">sign in</Link> first to use your past predictions.
+                    </p>
+                )}
             </div>
 
             {/* ── Bird image + key info ─────────────────────────────────────────── */}
@@ -401,7 +488,8 @@ function BirdPageInner() {
                                 <p className="italic text-base text-[#9199a1] mt-0.5">{birdData.scientific_name}</p>
                             </div>
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-1.5">Conservation Status</p>
+                                <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-0.5">Conservation Status</p>
+                                <p className="text-xs text-[#9199a1] mb-1.5">how at risk this species is, from the IUCN Red List</p>
                                 <span className={`inline-block rounded-full px-3 py-0.5 text-base font-semibold ${getStatusColor(birdData.conservation?.status_label)}`}>
                                     {birdData.conservation?.status_label ?? "Unknown"}
                                 </span>
@@ -409,13 +497,15 @@ function BirdPageInner() {
                             <div className="grid grid-cols-2 gap-3 mt-1">
                                 {birdData.conservation?.population_trend && (
                                     <div className="bg-[#f8f9f9] rounded-lg px-4 py-3">
-                                        <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-1">Population Trend</p>
+                                        <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-0.5">Population Trend</p>
+                                        <p className="text-xs text-[#9199a1] mb-1">is the number of these birds going up, down, or staying the same?</p>
                                         <p className="text-base font-semibold text-[#232629]">{birdData.conservation.population_trend}</p>
                                     </div>
                                 )}
                                 {birdData.conservation?.movement_patterns && (
                                     <div className="bg-[#f8f9f9] rounded-lg px-4 py-3">
-                                        <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-1">Movement</p>
+                                        <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-0.5">Migration</p>
+                                        <p className="text-xs text-[#9199a1] mb-1">does it migrate, or stay in one area all year?</p>
                                         <p className="text-base font-semibold text-[#232629]">{birdData.conservation.movement_patterns}</p>
                                     </div>
                                 )}
@@ -436,9 +526,9 @@ function BirdPageInner() {
                 const preyTypes = cleanPreyList(birdData.diet?.prey_classes);
                 const hasData = preyNames.length > 0 || preyTypes.length > 0;
                 return (
-                    <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
+                    <div className={`bg-white border border-[#e3e6e8] border-t-4 ${SECTION_COLORS.diet.top} rounded-lg overflow-hidden`}>
                         <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                            <span className="font-semibold text-base text-[#232629]">Diet</span>
+                            <span className={`font-semibold text-lg ${SECTION_COLORS.diet}`}>Diet</span>
                             {hasData && (
                                 <span className="ml-2 text-sm text-[#9199a1]">Hover or click any pill to see an image.</span>
                             )}
@@ -448,7 +538,7 @@ function BirdPageInner() {
                                 <div className="flex flex-col gap-5">
                                     {preyNames.length > 0 && (
                                         <div>
-                                            <p className="text-sm font-semibold uppercase tracking-widest text-[#9199a1] mb-2.5">Prey</p>
+                                            <p className="text-sm font-semibold uppercase tracking-widest text-[#9199a1] mb-2.5">Foods</p>
                                             <div className="flex flex-wrap gap-2">
                                                 {preyNames.slice(preyPage * 10, (preyPage + 1) * 10).map(prey => <PreyPill key={prey} name={prey} />)}
                                             </div>
@@ -471,7 +561,7 @@ function BirdPageInner() {
                                     )}
                                     {preyTypes.length > 0 && (
                                         <div>
-                                            <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-2.5">Prey Type</p>
+                                            <p className="text-xs font-semibold uppercase tracking-widest text-[#9199a1] mb-2.5">Food Groups</p>
                                             <div className="flex flex-wrap gap-2">{preyTypes.map(cls => <PreyPill key={cls} name={cls} filled />)}</div>
                                         </div>
                                     )}
@@ -486,9 +576,9 @@ function BirdPageInner() {
 
             {/* ── About this species (Wikipedia) ───────────────────────────────── */}
             {birdData?.wikipedia && (
-                <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
+                <div className={`bg-white border border-[#e3e6e8] border-t-4 ${SECTION_COLORS.about.top} rounded-lg overflow-hidden`}>
                     <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                        <span className="font-semibold text-base text-[#232629]">About this Species</span>
+                        <span className={`font-semibold text-lg ${SECTION_COLORS.about.text}`}>About this Species</span>
                         <span className="ml-2 text-sm text-[#9199a1]">Wikipedia</span>
                     </div>
                     <div className="p-5 flex flex-col gap-5">
@@ -536,9 +626,9 @@ function BirdPageInner() {
 
             {/* ── Location & Sightings ─────────────────────────────────────────── */}
             {birdData?.migration && birdReady && (
-                <div className="bg-white border border-[#e3e6e8] rounded-lg overflow-hidden">
+                <div className={`bg-white border border-[#e3e6e8] border-t-4 ${SECTION_COLORS.location.top} rounded-lg overflow-hidden`}>
                     <div className="px-5 py-3.5 border-b border-[#e3e6e8]">
-                        <span className="font-semibold text-base text-[#232629]">Location &amp; Sightings</span>
+                        <span className={`font-semibold text-lg ${SECTION_COLORS.location.text}`}>Location &amp; Sightings</span>
                     </div>
                     <div className="p-5 flex flex-col gap-5">
 
@@ -567,7 +657,7 @@ function BirdPageInner() {
                                                             <span className="text-[#9199a1]">{(c.count ?? 0).toLocaleString()}</span>
                                                         </div>
                                                         <div className="h-2 rounded-full bg-[#e3e6e8]">
-                                                            <div className="h-2 rounded-full bg-[#ffbc88]" style={{ width: `${pct}%` }} />
+                                                            <div className="h-2 rounded-full bg-[#1f8fb3] dark:bg-[#4cbde0]" style={{ width: `${pct}%` }} />
                                                         </div>
                                                     </div>
                                                 );
@@ -579,7 +669,7 @@ function BirdPageInner() {
 
                             {/* Individual Bird Occurrence Tableau embed */}
                             <div>
-                                <p className="text-base font-semibold text-[#232629] mb-2">Individual Bird Occurrence</p>
+                                <p className="text-base font-semibold text-[#232629] mb-2">Sightings Map</p>
                                 <TableauEmbed url={process.env.NEXT_PUBLIC_BIRD_OCCURRENCE!} title="Individual Bird Occurrence" height="400px" speciesFilter={selectedBird} />
                             </div>
                         </div>
@@ -587,11 +677,11 @@ function BirdPageInner() {
                         {/* Monthly Sightings Over Time and Observation Trends side by side */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
-                                <p className="text-base font-semibold text-[#232629] mb-2">Monthly Sightings Over Time</p>
+                                <p className="text-base font-semibold text-[#232629] mb-2">Sightings by Month</p>
                                 <TableauEmbed url={process.env.NEXT_PUBLIC_MONTHLY_SIGHTING_OVERTIME!} title="Monthly Sighting Over Time" height="400px" speciesFilter={selectedBird} />
                             </div>
                             <div>
-                                <p className="text-base font-semibold text-[#232629] mb-2">Observation Trends by Year</p>
+                                <p className="text-base font-semibold text-[#232629] mb-2">Sightings by Year</p>
                                 <TableauEmbed url={process.env.NEXT_PUBLIC_OBSERVATION_BY_YEAR!} title="Observation Trends by Year" height="400px" speciesFilter={selectedBird} />
                             </div>
                         </div>

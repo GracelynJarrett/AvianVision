@@ -127,7 +127,7 @@ blimp, bat, butterfly, house-fly.
 
 ## Places365 (Hugging Face: ljnlonoljpiljm/places365-256px)
 
-http://places2.csail.mit.edu/ - this is the source need to give crited to the site
+http://places2.csail.mit.edu/ — this is the source; need to give credit to this site
 
 | Check | Result |
 |-------|--------|

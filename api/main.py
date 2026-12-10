@@ -6,18 +6,20 @@ from datetime import datetime
 from io import BytesIO
 import pandas as pd
 from pathlib import Path
-
+from typing import Optional
 
 # Third-Party Libraries
 import mlflow
 import numpy as np
 import tensorflow as tf
 from PIL import Image
+from bson import ObjectId
 from datasets import load_dataset, load_dataset_builder
 import yaml
 
 # FastAPI
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile
+from fastapi.security import HTTPBearer
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
@@ -27,7 +29,12 @@ from src.mongodb_client import (
     get_predictions_collection,
     get_species_info_collection,
     get_species_observations_collection,
+    create_user_indexes,
+    get_photos_bucket
 )
+
+# Account endpoints (sign up, sign in, sign out) live in src/account/account_routes.py.
+from src.account.account_routes import account_router, get_current_user
 from src.preprocessing import build_label_remap
 from src.species_classifier.test_predict import(
     load_class_names,
@@ -35,6 +42,9 @@ from src.species_classifier.test_predict import(
 
 )
 
+# Set up the unique username/email rules and sign-in expiry in MongoDB.
+# Runs once when the API starts.
+create_user_indexes()
 
 common_name = "BirdName"
 
@@ -50,8 +60,16 @@ _merged_id_to_row = None  # maps merged label ID (0-524) → list of every row i
 # To find a row number, open the photo link, press F12, go to the Network tab,
 # refresh, click the image request, and read "X-Dataset-Row" under Response Headers.
 SKIPPED_IMAGE_ROWS = {
-    252, # example: ABBOTTS BOOBY photo 3, watermark
-    253
+    252,  # ABBOTTS BOOBY photo 3, watermark
+    253,
+    10704,  # BAY-BREASTED WARBLER photo 4, watermark (© 2007 Lloyd Spitalnik)
+    26493,  # CRANE HAWK photo 3, watermark (circular stock-photo logo)
+    45061,  # HIMALAYAN BLUETAIL photo 4, watermark (Dreamstime)
+    59079,  # ORNATE HAWK EAGLE photo 0, watermark (alamy repeated text)
+    67977,  # ROSE BREASTED GROSBEAK photo 1, watermark (dreamstime)
+    73734,  # SPOTTED CATBIRD photo 0, watermark (logo, upper-left)
+    74301,  # SRI LANKA BLUE MAGPIE photo 3, watermark (alamy repeated text)
+    76079,  # TAILORBIRD photo 2, watermark (© 2008 photographer credit)
 }
 
 def _build_image_index():
@@ -103,7 +121,10 @@ def _build_image_index():
 app = FastAPI( # creat a new FastAPI server
     title="AvianVision Backend", 
     description="Backend API for bird prediction and species information",
-    version="1.0.0"
+    version="1.0.0", 
+        # Adds an "Authorize" button to the /docs page so tests can send a login token.
+    # auto_error=False means requests without a token (guests) still work as before.
+    dependencies=[Depends(HTTPBearer(auto_error=False))]
 )
 
 app.add_middleware(
@@ -116,6 +137,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Switch on the account endpoints.
+app.include_router(account_router)
 
 # --- Helper files ---
 
@@ -622,7 +646,13 @@ def species():
 
 # /predict Endpoint returns the model prediction
 @app.post("/predict")
-def predict(file: UploadFile = File(...)):
+def predict(
+    file: UploadFile = File(...),
+    # Login token from the dashboard ("Bearer <token>"), sent when someone is signed in
+    authorization: Optional[str] = Header(None),
+    # Random guest ID from the dashboard (header name: X-Guest-Id), used when nobody is signed in
+    x_guest_id: Optional[str] = Header(None)
+):
 
     # ----- Validate File -----
 
@@ -642,7 +672,11 @@ def predict(file: UploadFile = File(...)):
 
     # ----- Preprocess Image -----
 
-    image = Image.open(file.file).convert("RGB")
+        # Read the uploaded file once and keep the bytes, so the same photo can be
+    # used by the model now and saved in GridFS later.
+    image_bytes = file.file.read()
+
+    image = Image.open(BytesIO(image_bytes)).convert("RGB")
 
     img_array = np.array(image)
 
@@ -769,13 +803,50 @@ def predict(file: UploadFile = File(...)):
     if bird_info:
         bird_info.pop("_id", None)
 
+
+    # ----- Who Made This Prediction -----
+
+    # If the login token belongs to a signed-in user, save their user ID.
+    # Otherwise save the guest ID the browser sent (cut to 64 characters so
+    # nobody can store a huge value). If neither was sent, both stay None,
+    # the same as the old predictions made before accounts existed.
+    user = get_current_user(authorization)
+
+    if user is not None:
+        user_id = str(user["_id"])
+        guest_id = None
+    else:
+        user_id = None
+        guest_id = x_guest_id.strip()[:64] if x_guest_id and x_guest_id.strip() else None
+
+
     # ----- Save Prediction -----
 
     predictions_collection = (
         get_predictions_collection()
     )
 
+    # Make the prediction's id now, so the photo and the prediction can point at each other.
+    prediction_id = ObjectId()
+
+    # Save the uploaded photo in GridFS. Its metadata says which prediction it belongs to
+    # and who uploaded it (a user ID, or a guest ID for guests).
+    photo_id = get_photos_bucket().put(
+        image_bytes,
+        filename=file.filename,
+        metadata={
+            "prediction_id": str(prediction_id),
+            "user_id": user_id,
+            "guest_id": guest_id,
+            "content_type": file.content_type,
+            "uploaded_at": current_time
+        }
+    )
+
     predictions_collection.insert_one({
+    "_id":
+        prediction_id,
+
     "species_label": predicted_label,
 
     "scientific_name":
@@ -797,7 +868,16 @@ def predict(file: UploadFile = File(...)):
         None,
 
     "timestamp":
-        current_time
+        current_time,
+        
+    "user_id":
+        user_id,
+
+    "guest_id":
+        guest_id,
+     
+    "photo_id":
+        str(photo_id)    
 })
 
     # ----- Return Result -----
@@ -814,7 +894,11 @@ def predict(file: UploadFile = File(...)):
 
 # /predictions/recent returns the most recently predicted birds, newest first, with no repeats
 @app.get("/predictions/recent")
-def get_recent_predictions(count: int = Query(default=6, ge=1, le=6)):
+def get_recent_predictions(
+    count: int = Query(default=6, ge=1, le=6),
+    # Login token from the dashboard ("Bearer <token>"); guests send none
+    authorization: Optional[str] = Header(None)
+):
     """Returns up to `count` (1 to 6, default 6) different species the user predicted most recently.
 
     If the same bird was predicted more than once, it only shows up once,
@@ -822,9 +906,16 @@ def get_recent_predictions(count: int = Query(default=6, ge=1, le=6)):
 
     collection = get_predictions_collection()
 
+    # Only signed-in users have recent predictions. Guests get an empty list,
+    # so the pages fall back to a random bird just like when there are no predictions.
+    user = get_current_user(authorization)
+    if user is None:
+        return {"count": 0, "predictions": []}
+
     recent = list(collection.aggregate([
         # Skip any saved prediction with no species or an UNKNOWN label
-        {"$match": {"species_label": {"$nin": [None, "UNKNOWN"]}}},
+                # Only this user's predictions, skipping any with no species or an UNKNOWN label
+        {"$match": {"user_id": str(user["_id"]), "species_label": {"$nin": [None, "UNKNOWN"]}}},
 
         # Put the newest predictions first
         {"$sort": {"timestamp": -1}},
@@ -854,7 +945,134 @@ def get_recent_predictions(count: int = Query(default=6, ge=1, le=6)):
         "predictions": recent
     }
 
+# /predictions/{prediction_id}/photo returns the photo uploaded for one prediction,
+# but only to the signed-in user who made that prediction
+@app.get("/predictions/{prediction_id}/photo")
+def get_prediction_photo(
+    prediction_id: str,
+    # Login token from the dashboard ("Bearer <token>")
+    authorization: Optional[str] = Header(None)
+):
+    """Streams the saved photo for one of the signed-in user's predictions.
+    Guests, other users, and unknown ids all get an error, so nobody can see
+    a photo that isn't theirs."""
 
+    # ----- Who Is Asking -----
+
+    # Only signed-in users can see saved photos.
+    user = get_current_user(authorization)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Please sign in first.")
+
+    # ----- Find The Prediction -----
+
+    # A prediction id must be a valid MongoDB id (24 letters and numbers).
+    if not ObjectId.is_valid(prediction_id):
+        raise HTTPException(status_code=404, detail="Photo not found.")
+
+    # Look for the prediction, but only among this user's own predictions.
+    prediction = get_predictions_collection().find_one({
+        "_id": ObjectId(prediction_id),
+        "user_id": str(user["_id"])
+    })
+
+    # Not found, not theirs, or an old prediction saved before photos were kept.
+    if prediction is None or not prediction.get("photo_id"):
+        raise HTTPException(status_code=404, detail="Photo not found.")
+
+    # ----- Load And Send The Photo -----
+
+    # Read the photo from GridFS using the id saved on the prediction.
+    try:
+        photo = get_photos_bucket().get(ObjectId(prediction["photo_id"]))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Photo not found.")
+
+    # Send it back with the file type it was uploaded as (JPG, PNG or WEBP).
+    content_type = (photo.metadata or {}).get("content_type") or "image/jpeg"
+
+    return StreamingResponse(
+        BytesIO(photo.read()),
+        media_type=content_type
+    )
+
+# /predictions/mine returns the signed-in user's own predictions (their records), newest first
+@app.get("/predictions/mine")
+def get_my_predictions(
+    # How many records to send back at once (newest first)
+    limit: int = Query(default=20, ge=1, le=100),
+    # How many of the newest records to skip, for a "Show more" button
+    skip: int = Query(default=0, ge=0),
+    # Login token from the dashboard ("Bearer <token>")
+    authorization: Optional[str] = Header(None)
+):
+    """Returns one page of the signed-in user's saved predictions, newest first.
+    Each record has the prediction id (used to load its photo), the species,
+    the confidence, when it was made, and whether a photo was saved with it.
+    Guests get an error, because records are only for signed-in users."""
+
+    # ----- Who Is Asking -----
+
+    user = get_current_user(authorization)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Please sign in first.")
+
+    # ----- Find This User's Predictions -----
+
+    collection = get_predictions_collection()
+
+    # Only this user's predictions, skipping any with no species or an UNKNOWN label
+    query = {
+        "user_id": str(user["_id"]),
+        "species_label": {"$nin": [None, "UNKNOWN"]}
+    }
+
+       # One record per bird: MongoDB sorts this user's predictions newest first,
+    # keeps only the newest prediction of each species, then cuts out one page.
+    # "$facet" gets the page and the total number of birds in one trip.
+    pipeline = [
+        {"$match": query},
+        {"$sort": {"timestamp": -1}},
+        # Group by bird; "$first" = the newest prediction of that bird (because of the sort above)
+        {"$group": {"_id": "$species_label", "newest": {"$first": "$$ROOT"}}},
+        # Put each newest prediction back as a normal document
+        {"$replaceRoot": {"newRoot": "$newest"}},
+        # Grouping loses the order, so sort newest first again
+        {"$sort": {"timestamp": -1}},
+        {"$facet": {
+            "page": [{"$skip": skip}, {"$limit": limit}],
+            "count": [{"$count": "total"}]
+        }}
+    ]
+    result = list(collection.aggregate(pipeline))[0]
+
+    # Number of different birds, so the dashboard knows whether to show "Show more"
+    total = result["count"][0]["total"] if result["count"] else 0
+
+    # Just this page of birds
+    documents = result["page"]
+
+    # ----- Build The Response -----
+
+    records = []
+    for doc in documents:
+        records.append({
+            "prediction_id": str(doc["_id"]),
+            "species_label": doc.get("species_label"),
+            "scientific_name": doc.get("scientific_name"),
+            "confidence": doc.get("confidence"),
+            # The model's top 5 guesses, so the Predict page can redraw its bars
+            "top_5_predictions": doc.get("top_5_predictions", []),
+            "timestamp": doc.get("timestamp"),
+            # Old predictions made before photos were saved have no photo
+            "has_photo": bool(doc.get("photo_id"))
+        })
+
+    return {
+        "total": total,
+        "count": len(records),
+        "records": records
+    }
 
 # /birds/random returns N randomly selected birds for use in slideshows
 @app.get("/birds/random")

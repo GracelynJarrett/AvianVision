@@ -603,7 +603,7 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 
 **Time:**
-    - Total: 2
+    - Total: 2 hours
 
 ---
 
@@ -696,7 +696,7 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
     Today I started working on a notebook that explored the occurrences and enrichment data, and the graphs/maps would be used on the dashboard. However, after I successfully got access to the data I got a Tableau key. So I created a script to download the MongoDB data as CSV files so that tomorrow I can explore the different graphs/maps.
 
 **Time:**
-    - Total:
+    - Total: Not recorded
 
 ---
 
@@ -1218,7 +1218,7 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 ---
 
 ## Friday November 20, 2026
-**Day Goal:** Start traing hypertuning model, work on fixing the dashboard
+**Day Goal:** Start training hypertuning model, work on fixing the dashboard
 
 **What Was Done:** All the hypertuning models were done training, fixed the slideshow and the page connections
 
@@ -1262,14 +1262,14 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 ## Monday November 23, 2026
 **Day Goal:** Update daily_weekly_log.md, clean up the daily_weekly_log.md, analyze the gate model hypertuning results. 
 
-**What Was Done:** Updated and cleaned up the daily_weekly_log. and picked hypertuning model, added a logo
+**What Was Done:** Updated and cleaned up the daily_weekly_log.md and picked hypertuning model, added a logo
 
-**Challenges:** I ran so code to get missing bird records but it stoped halfway thorugh so now I have to restart it
+**Challenges:** I ran some code to get missing bird records but it stopped halfway through, so now I have to restart it
 
 **Blockers:** No blockers for today
 
 **Summary:**
-    Today i updated and clean the daily_weely_log.md file, so now all the grammer and spelling is fixed. I also analyed the Jypertuning results and added in the test set. On top of that I was able to add my logo in. 
+    Today I updated and cleaned the daily_weekly_log.md file, so now all the grammar and spelling is fixed. I also analyzed the hypertuning results and added in the test set. On top of that I was able to add my logo in.
 
 
 **Time:**
@@ -1278,16 +1278,16 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 ---
 
 ## Tuesday November 24, 2026
-**Day Goal:** Attach the gate model to my systom, test it out. Fix the dark mode on the maps/graphs
+**Day Goal:** Attach the gate model to my system, test it out. Fix the dark mode on the maps/graphs.
 
-**What Was Done:** Added and tested the gate model to my project systom, and started to work on fixing the dark mode
+**What Was Done:** Added and tested the gate model to my project system, and started to work on fixing the dark mode.
 
 **Challenges:** No challenges today
 
-**Blockers:** No blockets for today
+**Blockers:** No blockers for today
 
 **Summary:**
-    Today i attached the gate model to my project systom and I tested it out and it worked! the Airplain image that was giving me probloms was cought and nothing whent through to the classification model. I also started to work on fixing up my dark mode for the maps and graphs
+    Today I attached the gate model to my project system and I tested it out and it worked! The airplane image that was giving me problems was caught and nothing went through to the classification model. I also started to work on fixing up my dark mode for the maps and graphs.
 
 
 **Time:**
@@ -1295,17 +1295,17 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 ---
 
-## Wedsnday Novemer 25, 2026
-**Day Goal:** Work on updateding the dashboard
+## Wednesday November 25, 2026
+**Day Goal:** Work on updating the dashboard
 
-**What Was Done:** Chreated a todo list, and finshed 4/9 dashboard updatas
+**What Was Done:** Created a to-do list, and finished 4/9 dashboard updates
 
 **Challenges:** No challenges
 
 **Blockers:** No blockers
 
 **Summary:**
-    Today I created a todo list of things I would like to get done before my finnal presionation. In the dashboard seciont I complited 4/9 fixs. Including the dark mode for the maps and graphs. I fixed the lag on the bird and species page, I added the gate datasorces to the footer, and I swiched from wikimida to huggingFace database for the plumge and the slideshow images
+    Today I created a to-do list of things I would like to get done before my final presentation. In the dashboard section I completed 4/9 fixes, including the dark mode for the maps and graphs. I fixed the lag on the bird and species page, I added the gate data sources to the footer, and I switched from Wikimedia to the Hugging Face database for the plumage and the slideshow images.
 
 
 **Time:**
@@ -1313,17 +1313,17 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 ---
 
-## Thursday  November 26, 2026 Thankgiving day
-**Day Goal:** Complets at less 2 more dashbaord fixs
+## Thursday November 26, 2026 — Thanksgiving Day
+**Day Goal:** Complete at least 2 more dashboard fixes
 
-**What Was Done:** I completed all the dashboard fixs
+**What Was Done:** I completed all the dashboard fixes
 
 **Challenges:** No challenges for today
 
 **Blockers:** No blockers for today
 
 **Summary:**
-    Today I worked all and finnished the remaing 5/9 dashboard fixs
+    Today I worked on and finished the remaining 5/9 dashboard fixes.
 
 
 **Time:**
@@ -1336,281 +1336,169 @@ Started school week 3, and Professor wants us to keep track of time spent on wor
 
 ## Week 10 Review
 
-**Week Goal:** Attach the new model to my systoem pipline and fix the dashboard
+**Week Goal:** Attach the new model to my system pipeline and fix the dashboard
 
-**What Was Done:** I attached the new modle to my systome pipline and fix the dashboard
+**What Was Done:** I attached the new model to my system pipeline and fixed the dashboard
 
-**What Was Not Done:** I didnt creat the powerpoint
+**What Was Not Done:** I didn't create the PowerPoint
 
 **Challenges:** I was really busy 
 
-**Carried Into Next Week:** create the powerpoint
+**Carried Into Next Week:** Create the PowerPoint
 
 **Weekly Summary:**
-    This week I finsh analysing the gate model and I added it to my systetom pipline. Now the users pic gost through the gate model and if it passes it gos to the predition model. After adding the gate model to the systemp pipline I worked on added small updateds to my dashboard. 
+    This week I finished analyzing the gate model and I added it to my system pipeline. Now the user's picture goes through the gate model, and if it passes it goes to the prediction model. After adding the gate model to the system pipeline I worked on adding small updates to my dashboard.
 
 ---
 
 
 
 # Week 11 - Last week 
-**Week Goal:** Create the powerpoint and add the logo in feacher. 
+**Week Goal:** Create the PowerPoint and add the login feature.
 
 ---
 
 ## Monday November 30, 2026
 
-**Day Goal:** Creat the plain for the log in feacher and starte working on it
+**Day Goal:** Create the plan for the login feature and start working on it
 
-**What Was Done:** [What was accomplished — 1 sentence max]
+**What Was Done:** I created a plan for the account feature. I also had two different users test it out and give feedback on my project so far.
 
-**Challenges:** [Any challenges faced — 3 words min]
+**Challenges:** no challenges
 
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
+**Blockers:** I have a head cold
 
 **Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+    Today I created a plan for the account feature and started working on it. I had two different users test it out and give me feedback on my project so far.
 
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+**Time:**
+    - Total: 5 hours
 
 ---
 
-## Week [#] Review
+## Tuesday December 1, 2026
 
-**Week Goal:** [The goal of the week — 1 sentence max]
+**Day Goal:** Create the PowerPoint and finish adding in the login feature
 
-**What Was Done:** [What got done — 1 sentence max]
+**What Was Done:** The PowerPoint was created, the login feature was finished being added
 
-**What Was Not Done:** [What didn't get done — 3 words min]
+**Challenges:** no challenges
 
-**Challenges:** [The week's main challenge — 3 words min]
+**Blockers:** I still have a cold
 
-**Carried Into Next Week:** [What's being added to next week's goals — 3 words min]
+**Summary:**
+    Today I finished adding the account feature and I created the PowerPoint.
+
+**Time:**
+    - Total: 4 hours 30 m
+---
+
+## Wednesday December 2, 2026
+
+**Day Goal:** Add the last 6 predictions to species, start working on the settings and the report page.
+
+**What Was Done:** Added the 6 predictions to species, fixed other small mistakes on the login pages
+
+**Challenges:** no challenges for today
+
+**Blockers:** no blockers
+
+**Summary:**
+    Today I finished adding the last 6 predictions to species and I fixed up other small errors. I also spent most of my time preparing for my practice presentation.
+
+**Time:**
+    - Total: 3 hours 30 minutes
+---
+
+
+## Thursday December 3, 2026
+
+**Day Goal:** Write down what I want to get done, start working on the list
+
+**What Was Done:** I created a list of stuff I need to do, I fixed my PowerPoint and my login page
+
+**Challenges:** no challenges
+
+**Blockers:** no blockers
+
+**Summary:**
+    Today I made a list of things I would like to get done before next Wednesday. I also completed fixing up my PowerPoint and my login page.
+
+
+**Time:**
+    - Total: 4 hours
+---
+
+## Saturday December 5, 2026
+**Day Goal:** Finish fixing the dashboard
+
+**What Was Done:** Finished adding the color to the dashboard
+
+**Challenges:** no challenges
+
+**Blockers:** no blockers
+
+**Summary:**
+    Today I finished adding color to the dashboard.
+
+**Time:**
+    - Total: 3 hours
+---
+
+
+## Week 11 Review
+
+**Week Goal:** Create the PowerPoint and add the login feature
+
+**What Was Done:** Created the PowerPoint, added the login feature, and added color to the dashboard
+**What Was Not Done:** Docs were not cleaned up, the repository was not cleaned up
+
+**Challenges:** There were no challenges
+
+**Carried Into Next Week:** Clean up repository and docs
 
 **Weekly Summary:**
-[Expand on everything above in a short paragraph. Cover what was done, what wasn't done 
-and why, main challenges, any changes to project files or the project plan, and what the 
-carry-over means for next week's goals.]
+    This week I created my PowerPoint and added in the login feature. I also added some color to my dashboard.
 
 ---
 
 
-# Week 12 - Presintation
-**Week Goal:** [The goal of the week — 1 sentence max]
+# Week 12 - Presentation
+**Week Goal:** Finish last-minute touches to my capstone and present
 
 ---
+## Monday December 7 2026
 
-## [Day of Week] 
+**Day Goal:** Finish fixing the wording on the dashboard
 
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+**What Was Done:** I finished fixing the wording on the dashboard and started looking through the Hugging Face dataset for watermarks
 
-**What Was Done:** [What was accomplished — 1 sentence max]
+**Challenges:** no challenges
 
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
+**Blockers:** no blockers
 
 **Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
+    Today I finished fixing the wording on the dashboard and started looking through the Hugging Face dataset for any watermarks.
 
+**Time:**
+    - Total: 2 hours
 ---
-## [Day of Week] 
 
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
+## Tuesday December 8, 2026
 
-**What Was Done:** [What was accomplished — 1 sentence max]
+**Day Goal:** Finish fixing the dashboard, clean up the repository, practice presenting
 
-**Challenges:** [Any challenges faced — 3 words min]
+**What Was Done:** Finish fixing the dashboard and clean up the repository and practice presenting
 
-**Blockers:** [Anything stopping progress — or write "None"]
+**Challenges:** no challenges
+
+**Blockers:** no blockers
 
 **Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
 
+
+**Time:**
+    - Total: 2 hours
 ---
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
----
-## [Day of Week] 
-
-**Day Goal:** [What needs to be accomplished today — 1 sentence max]
-
-**What Was Done:** [What was accomplished — 1 sentence max]
-
-**Challenges:** [Any challenges faced — 3 words min]
-
-**Blockers:** [Anything stopping progress — or write "None"]
-
-**Summary:**
-[Expand on everything above in a short paragraph. Include what was done, any challenges, 
-any changes made to project files or the project plan, and anything worth noting for tomorrow.]
-
----
-
-## Week [#] Review
-
-**Week Goal:** [The goal of the week — 1 sentence max]
-
-**What Was Done:** [What got done — 1 sentence max]
-
-**What Was Not Done:** [What didn't get done — 3 words min]
-
-**Challenges:** [The week's main challenge — 3 words min]
-
-**Carried Into Next Week:** [What's being added to next week's goals — 3 words min]
-
-**Weekly Summary:**
-[Expand on everything above in a short paragraph. Cover what was done, what wasn't done 
-and why, main challenges, any changes to project files or the project plan, and what the 
-carry-over means for next week's goals.]
-
----
-
+## Wednesday December 9, 2026 - Last entry 
+    Today I presented my Presentation and I think I did a really good job. I was really nervous but I was able to show off everything I wanted to show. I feel really good at how my presentation went. 

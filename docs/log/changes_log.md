@@ -78,4 +78,4 @@ and into a .env file (loaded with python-dotenv) so it is no longer hardcoded.
 
 ---
 **Date:** 11-02-2026
-**what was changed and why:** Instead of desplaying birds images from the dataset I will find my owne images and add them into a sepert folder just for the slideshow on the home page. I am doing this becase the images from the dataset are not largenf and if I incress there size they become blery and hard to see. 
+**What Was Changed and Why:** Instead of displaying bird images from the dataset I will find my own images and add them into a separate folder just for the slideshow on the home page. I am doing this because the images from the dataset are not large enough and if I increase their size they become blurry and hard to see.

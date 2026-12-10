@@ -1,15 +1,15 @@
 # Phase 3 — Data Enrichment Pipeline
 
-**Status:** Not Started
+**Status:** Complete
 
 ---
 
 ## Overview
 
-Phase 3 focuses on building the data enrichment pipeline in Snowflake. When a bird 
-species is identified by the model, the pipeline automatically queries Snowflake to 
-pull in additional information about that species from three external sources — GBIF, 
-the IUCN Red List, and the Avian Diet Database. This gives users a richer result 
+Phase 3 focuses on building the data enrichment pipeline. When a bird species is 
+identified by the model, the pipeline pulls in additional information about that 
+species from three external sources — GBIF, the IUCN Red List, and the Avian Diet 
+Database — and stores the results in MongoDB Atlas. This gives users a richer result 
 beyond just the species name.
 
 ---
@@ -32,7 +32,6 @@ beyond just the species name.
 - Phase 1 must be complete — bird name mapping CSV must be finalized and verified
 - Phase 2 must be complete — the model must be registered before the pipeline can 
   be connected to predictions
-- Snowflake account must be active — scheduled for end of Week 3
 
 ---
 
@@ -40,7 +39,7 @@ beyond just the species name.
 
 | Tool / Library | Purpose |
 |---------------|---------|
-| Snowflake | Data warehouse for storing and querying enrichment data |
+| MongoDB Atlas | Storing and querying all enrichment data |
 | pygbif | Querying GBIF for bird range and migration data |
 | IUCN Red List API | Pulling conservation status, population trend, and habitat |
 | Avian Diet Database | Bird diet information |
@@ -50,10 +49,8 @@ beyond just the species name.
 
 ## Key Decisions
 
-**Decision:** Use Snowflake as the data warehouse for enrichment data
-**Reason:** Snowflake is a scalable cloud data warehouse that integrates well with 
-Python and FastAPI. It was selected as part of the original project proposal and 
-aligns with the Applied AI and Data Engineering degree requirements.
+**Decision:** Use MongoDB Atlas for storing enrichment data instead of Snowflake
+**Reason:** Snowflake was originally planned but was removed during Week 5 after it ran out of credits and it was found that Python scripts could combine and load the datasets just as well. Storing the data directly in MongoDB Atlas removed the need for a separate data warehouse and saved cost.
 
 **Decision:** Flag missing data as "data not available" rather than leaving it blank
 **Reason:** Not all 525 species will have complete data across all three sources. 
@@ -73,10 +70,6 @@ critical than reliability.
 **Mitigation:** Flag missing fields as "data not available" so the pipeline 
 handles gaps gracefully without breaking.
 
-**Risk:** Snowflake trial period expires before the pipeline is fully tested
-**Mitigation:** Snowflake is being activated at the end of Week 3, giving 
-approximately 30 days of access through Week 7, which covers Phases 3 and 4.
-
 **Risk:** Scientific name mismatches between the bird mapping CSV and the 
 enrichment source APIs cause failed lookups
 **Mitigation:** The bird name mapping CSV should be fully verified before Phase 3 
@@ -86,8 +79,19 @@ begins. Any remaining mismatches should be logged and handled individually.
 
 ## Results & Notes
 
-[Filled in after the phase is complete.]
+Phase 3 was completed during Weeks 4 and 5. The enrichment pipeline was built to pull data from three sources and store everything in MongoDB Atlas.
+
+**Data Sources**
+- GBIF: Occurrence and range data for all 525 species was downloaded via the pygbif library. The retrieval limit was reduced from 2,500 to 1,000 records per species to lower API load and reduce the chance of rate limiting.
+- IUCN Red List API: The original v3 endpoint was retired. After contacting IUCN, the pipeline was updated to use the v4 API. Conservation status, population trend, and habitat data was successfully retrieved.
+- Avian Diet Database: Diet information was downloaded as a local file and loaded into the pipeline.
+
+**Architecture Change**
+Snowflake was originally used as the data warehouse but was removed during Week 5. It ran out of credits during the data download, and it was found that Python scripts could handle combining and loading the datasets just as well. All enrichment data is stored directly in MongoDB Atlas. The pipeline was split into two scripts — one for bird info (IUCN + diet) and one for occurrence observations (GBIF) — to manage the size of the data.
+
+**Results**
+All 525 species were successfully loaded into MongoDB Atlas. Missing fields are flagged as "data not available." The pipeline was tested end-to-end and connected to the model in Phase 4.
 
 ---
 
-*Last updated: 2026-09-22*
+*Last updated: 2026-12-08*

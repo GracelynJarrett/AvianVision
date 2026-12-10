@@ -1,6 +1,6 @@
 # Phase 4 — Backend
 
-**Status:** Not Started
+**Status:** Complete
 
 ---
 
@@ -43,7 +43,6 @@ single working backend system.
 | MongoDB Atlas | Storing prediction results and submission data |
 | Python | Backend scripting |
 | EfficientNetB0 (MLflow) | Loaded model for making predictions |
-| Snowflake | Queried by the enrichment pipeline on prediction |
 | Uvicorn | Running the FastAPI server |
 
 ---
@@ -78,9 +77,7 @@ on every request. If speed is still an issue, explore caching recent predictions
 endpoints. Store connection strings securely in the .env file.
 
 **Risk:** Enrichment pipeline query adds too much latency to the /predict endpoint
-**Mitigation:** If Snowflake queries are slow, consider running enrichment 
-asynchronously so the prediction result is returned immediately while enrichment 
-data loads separately.
+**Mitigation:** Enrichment data is pre-loaded into MongoDB Atlas for all 525 species, so the pipeline queries MongoDB rather than calling external APIs on every prediction.
 
 **Risk:** End-to-end pipeline testing reveals issues from earlier phases
 **Mitigation:** Week 4 buffer time is available if Phase 2 or 3 issues surface 
@@ -90,8 +87,23 @@ during backend integration testing.
 
 ## Results & Notes
 
-[Filled in after the phase is complete.]
+Phase 4 was completed during Weeks 5–7. FastAPI was set up and all endpoints were built, tested, and connected to the full pipeline.
+
+**Endpoints**
+- /predict — Takes an uploaded image, runs it through the bird gate model and then the species classifier, and returns the prediction, confidence score, and enrichment data.
+- /birds — Returns detailed information about a specific bird species from MongoDB.
+- /species — Returns the full list of species.
+- /stats — Returns model experiment statistics from MLflow, including the top 5 best-performing hypertuning models.
+- /health — Returns the API health status.
+- /home — Returns bird data used by the homepage slideshow.
+- /bird-image — Returns bird images for the dashboard.
+
+**Prediction Checks**
+Two checks are applied before returning a prediction. First, the bird gate model runs to confirm the image is a bird. Second, if the top-5 prediction confidence is spread by more than 20%, the result is flagged as unknown.
+
+**Results**
+All endpoints were tested and work correctly. Predictions are saved to MongoDB Atlas. The full pipeline — gate model, species classifier, enrichment lookup, and MongoDB storage — was tested end-to-end.
 
 ---
 
-*Last updated: 2026-09-22*
+*Last updated: 2026-12-08*

@@ -1,4 +1,4 @@
-# observations_pipline.py
+# observations_pipeline.py
 #
 # Purpose: Fetches individual GBIF occurrence (sighting) records for the 525
 # bird species in the AvianVision dataset and saves each sighting as its own

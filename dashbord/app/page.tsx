@@ -3,19 +3,22 @@ import { useEffect, useState } from "react";
 import BirdSlideshow from "@/conmponents/birdslideshow";
 import Link from "next/link";
 
-// The three cards that explain what AvianVision is and why it exists
+// The three cards that explain what AvianVision is and why it exists.
+// color = the word's color (pink, blue, purple from the predict page palette)
 const projectSections = [
-  { title: "Why", description: "Make bird species identification more accessible through artificial intelligence." },
-  { title: "How", description: "Use a trained AI model to predict bird species from images." },
-  { title: "What", description: "Explore bird identification, species information, and project data." },
+  { title: "Why", description: "Make bird species identification more accessible through artificial intelligence.", color: "text-[#d6527a] dark:text-[#ef7fa0]" },
+  { title: "How", description: "A trained AI model looks at a bird photo and names the species.", color: "text-[#1f8fb3] dark:text-[#4cbde0]" },
+  { title: "What", description: "Explore bird identification, species information, and project data.", color: "text-[#7c5cc4] dark:text-[#a88be6]" },
 ];
 
-// The four navigation cards that link to the main sections of the app
+// The four navigation cards that link to the main sections of the app.
+// edge = the colored left edge, text = the title color (same colors as the predict page).
+// The ! makes the edge color win over the dark mode border rule in globals.css.
 const exploreLinks = [
-  { href: "/predict", title: "Prediction", description: "Identify a bird species using an AI-powered image prediction." },
-  { href: "/bird", title: "Bird", description: "Look up information about an individual bird species." },
-  { href: "/species", title: "Species", description: "Compare different bird species side by side." },
-  { href: "/stats", title: "Model Metrics", description: "Explore the performance of the AvianVision AI model." },
+  { href: "/predict", title: "Prediction", description: "Upload a bird photo and the AI names the species.", edge: "border-l-[#d9822b] dark:border-l-[#f0a35a]!", text: "text-[#d9822b] dark:text-[#f0a35a]" },
+  { href: "/bird", title: "Bird", description: "Look up information about an individual bird species.", edge: "border-l-[#1f8fb3] dark:border-l-[#4cbde0]!", text: "text-[#1f8fb3] dark:text-[#4cbde0]" },
+  { href: "/species", title: "Species", description: "Compare different bird species side by side.", edge: "border-l-[#7c5cc4] dark:border-l-[#a88be6]!", text: "text-[#7c5cc4] dark:text-[#a88be6]" },
+  { href: "/stats", title: "Model Stats", description: "See how the AI was trained and how well it works.", edge: "border-l-[#22a06b] dark:border-l-[#3ccf8e]!", text: "text-[#22a06b] dark:text-[#3ccf8e]" },
 ];
 
 export default function Home() {
@@ -55,13 +58,15 @@ export default function Home() {
         {/* Stat cards — four live numbers from the API */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: "Dataset", value: speciesCount ?? "—", sub: "Species" },
-            { label: "Coverage", value: countryCount ?? "—", sub: "Countries represented" },
-            { label: "Observations", value: `${yearRange?.min ?? "—"} – ${yearRange?.max ?? "—"}`, sub: "Year range" },
-            { label: "Predictions", value: predictionCount ?? "—", sub: "Total predictions made" },
-          ].map(({ label, value, sub }) => (
-            <div key={label} className="bg-white border border-[#e3e6e8] border-t-[3px] border-t-blue-500 rounded-lg p-4">
-              <div className="text-xs text-[#9199a1] uppercase tracking-widest mb-1">{label}</div>
+            // top = the card's colored top edge, text = the label color (same colors as the predict page).
+            // The ! makes the edge color win over the dark mode border rule in globals.css.
+            { label: "Dataset", value: speciesCount ?? "—", sub: "Bird species the AI knows", top: "border-t-[#22a06b] dark:border-t-[#3ccf8e]!", text: "text-[#22a06b] dark:text-[#3ccf8e]" },
+            { label: "Coverage", value: countryCount ?? "—", sub: "Countries with sightings", top: "border-t-[#1f8fb3] dark:border-t-[#4cbde0]!", text: "text-[#1f8fb3] dark:text-[#4cbde0]" },
+            { label: "Sightings", value: `${yearRange?.min ?? "—"} – ${yearRange?.max ?? "—"}`, sub: "Years of sightings data", top: "border-t-[#d9822b] dark:border-t-[#f0a35a]!", text: "text-[#d9822b] dark:text-[#f0a35a]" },
+            { label: "Predictions", value: predictionCount ?? "—", sub: "Bird photos identified so far", top: "border-t-[#7c5cc4] dark:border-t-[#a88be6]!", text: "text-[#7c5cc4] dark:text-[#a88be6]" },
+          ].map(({ label, value, sub, top, text }) => (
+            <div key={label} className={`bg-white border border-[#e3e6e8] border-t-[3px] ${top} rounded-lg p-4`}>
+              <div className={`text-xs uppercase tracking-widest font-semibold mb-1 ${text}`}>{label}</div>
               <div className="text-2xl font-bold text-[#232629] tabular-nums">{String(value)}</div>
               <div className="text-base text-[#6a737c] mt-0.5">{sub}</div>
             </div>
@@ -75,12 +80,13 @@ export default function Home() {
           <div className="bg-white border border-[#e3e6e8] rounded-lg p-5">
             <div className="flex justify-between items-baseline mb-4">
               <span className="font-semibold text-base text-[#232629]">AI Model Performance</span>
-              <Link href="/stats" className="text-sm text-blue-600 hover:text-blue-700">Model metrics →</Link>
+              <Link href="/stats" className="text-sm font-semibold text-[#22a06b] dark:text-[#3ccf8e] hover:underline">Model stats →</Link>
             </div>
             {[
-              { label: "Accuracy", value: accuracy !== null ? `${(accuracy * 100).toFixed(2)}%` : "—", pct: (accuracy ?? 0) * 100, color: "bg-green-500" },
-              { label: "F1 Score", value: f1Score !== null ? `${(f1Score * 100).toFixed(2)}%` : "—", pct: (f1Score ?? 0) * 100, color: "bg-blue-500" },
-              { label: "Loss", value: loss !== null ? loss.toFixed(4) : "—", pct: (loss ?? 0) * 100, color: "bg-[#ffbc88]" },
+              // Bar colors match the predict page palette: Accuracy green, F1 purple, Loss orange (light and dark versions)
+              { label: "Accuracy", value: accuracy !== null ? `${(accuracy * 100).toFixed(2)}%` : "—", pct: (accuracy ?? 0) * 100, color: "bg-[#22a06b] dark:bg-[#3ccf8e]" },
+              { label: "F1 Score", value: f1Score !== null ? `${(f1Score * 100).toFixed(2)}%` : "—", pct: (f1Score ?? 0) * 100, color: "bg-[#7c5cc4] dark:bg-[#a88be6]" },
+              { label: "Loss", value: loss !== null ? loss.toFixed(4) : "—", pct: (loss ?? 0) * 100, color: "bg-[#d9822b] dark:bg-[#f0a35a]" },
             ].map(({ label, value, pct, color }) => (
               <div key={label} className="flex items-center gap-4 mb-3">
                 <span className="w-16 text-base text-[#6a737c]">{label}</span>
@@ -91,14 +97,16 @@ export default function Home() {
                 <span className="w-16 text-right text-base font-semibold text-[#232629]">{value}</span>
               </div>
             ))}
+            {/* Plain-English explanation of the three numbers above */}
+            <p className="text-sm text-[#9199a1] leading-relaxed mt-1">Accuracy: how often it names the right species. F1: how evenly it does across all 525 species. Loss: how far off its guesses are (lower is better).</p>
           </div>
 
           {/* About the project card — Why / How / What */}
           <div className="bg-white border border-[#e3e6e8] rounded-lg p-5">
             <span className="font-semibold text-base text-[#232629] block mb-4">About the project</span>
-            {projectSections.map(({ title, description }) => (
+            {projectSections.map(({ title, description, color }) => (
               <div key={title} className="flex gap-3 text-base leading-relaxed mb-3">
-                <span className="w-10 flex-none font-semibold text-[#ff9f5a]">{title}</span>
+                <span className={`w-10 flex-none font-semibold ${color}`}>{title}</span>
                 <span className="text-[#6a737c]">{description}</span>
               </div>
             ))}
@@ -107,13 +115,13 @@ export default function Home() {
 
         {/* Explore AvianVision — navigation cards linking to the four main pages */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          {exploreLinks.map(({ href, title, description }) => (
+          {exploreLinks.map(({ href, title, description, edge, text }) => (
             <Link
               key={href}
               href={href}
               className="bg-white border border-[#e3e6e8] rounded-lg p-4 flex flex-col gap-1.5 shadow-sm hover:border-blue-300 hover:shadow-md transition-all"
             >
-              <span className="font-semibold text-base text-blue-600">{title} →</span>
+              <span className={`font-semibold text-base ${text}`}>{title} →</span>
               <span className="text-sm leading-relaxed text-[#6a737c]">{description}</span>
             </Link>
           ))}
@@ -125,7 +133,7 @@ export default function Home() {
           <div>
             <div className="font-semibold text-base text-[#232629] mb-1">AI Prediction Disclaimer</div>
             <div className="text-base text-[#6a737c] leading-relaxed">
-              AI predictions may not always be accurate. Please verify results using reliable sources before making decisions.
+              The AI can make mistakes. Double-check important results with a field guide or a bird expert.
             </div>
           </div>
         </div>
